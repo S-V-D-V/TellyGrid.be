@@ -25,28 +25,4 @@ else
   echo "Vandaag al gedownload, ik gebruik $SRC"
 fi
 
-python3 - "$ROOT/epg/flanders.channels.xml" "$SRC" "$BUILD/guide.xml" <<'PY'
-import collections, gzip, sys, xml.etree.ElementTree as ET
-wanted = {c.get("id"): c.text for c in ET.parse(sys.argv[1]).getroot().iter("channel")}
-src = ET.parse(gzip.open(sys.argv[2])).getroot()
-
-out = ET.Element("tv", src.attrib)
-for ch in src.findall("channel"):
-    if ch.get("id") in wanted:
-        for name in ch.findall("display-name"):
-            name.text = wanted[ch.get("id")]
-        out.append(ch)
-counts = collections.Counter()
-for p in src.findall("programme"):
-    if p.get("channel") in wanted:
-        out.append(p)
-        counts[p.get("channel")] += 1
-
-ET.indent(out)
-ET.ElementTree(out).write(sys.argv[3], encoding="utf-8", xml_declaration=True)
-for cid, name in wanted.items():
-    print(f"{name:14} {counts[cid]:4} programma's")
-missing = [wanted[c] for c in wanted if counts[c] == 0]
-if missing:
-    sys.exit(f"Geen programma's voor: {', '.join(missing)}")
-PY
+python3 "$ROOT/scripts/filter-guide.py" "$ROOT/epg/flanders.channels.xml" "$SRC" "$BUILD/guide.xml"
