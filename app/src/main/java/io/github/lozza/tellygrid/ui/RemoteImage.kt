@@ -154,7 +154,6 @@ internal fun largerArtworkUri(uri: String?): String? {
         .replace(Regex("^(https://images\\.metahub\\.space)/poster/(small|medium)/"), "$1/background/large/")
         .replace(Regex("^(https://m\\.media-amazon\\.com/images/.+\\._V1_)[^/]*?(\\.jpg)$"), "$1SX1920$2")
         .replace(Regex("^(https://image\\.tmdb\\.org/t/p/)w\\d+/"), "$1w1280/")
-        .replace(Regex("^(https://ichef\\.bbci\\.co\\.uk/images/ic/)\\d+x\\d+/"), "$11280x720/")
         .replace(Regex("([?&]w=)\\d{2,3}(&|$)"), "$11920$2")
         .replace(Regex("^(https://disney\\.images\\.edge\\.bamgrid\\.com/.+[?&])height=\\d+&width=\\d+"), "$1height=1080&width=1920")
         .replace(Regex("^(https://www\\.crunchyroll\\.com/imgsrv/display/thumbnail/)\\d+x\\d+/"), "$11280x720/")

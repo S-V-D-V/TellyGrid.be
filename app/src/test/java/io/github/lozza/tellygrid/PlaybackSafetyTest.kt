@@ -4,13 +4,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import io.github.lozza.tellygrid.data.DiscoveryProgrammeLink
 import io.github.lozza.tellygrid.data.PlaybackTarget
 import io.github.lozza.tellygrid.data.ProviderId
-import io.github.lozza.tellygrid.data.ProviderProgrammeIntent
-import io.github.lozza.tellygrid.data.PrimeVideoProgrammeLink
-import io.github.lozza.tellygrid.data.BbcIplayerProgrammeLink
-import io.github.lozza.tellygrid.data.parseBbcIplayerEpisodes
 import io.github.lozza.tellygrid.data.SampleGuideRepository
 import io.github.lozza.tellygrid.data.ChannelCatalog
 import io.github.lozza.tellygrid.data.GuideCategory
@@ -27,99 +22,9 @@ import io.github.lozza.tellygrid.data.decodeReminder
 import io.github.lozza.tellygrid.data.sameProgramme
 import io.github.lozza.tellygrid.data.timelineStartForGuideDate
 import io.github.lozza.tellygrid.data.sevenDayGuideDates
-import io.github.lozza.tellygrid.playback.DiscoveryChannelAutomation
 import java.time.Instant
 
 class PlaybackSafetyTest {
-    @Test
-    fun `provider programme intent rejects guessed or incomplete destinations`() {
-        assertTrue(!ProviderProgrammeIntent(
-            packageName = "uk.co.freeview.ch4_vod",
-            action = "android.intent.action.SEND",
-        ).isComplete())
-        assertTrue(!ProviderProgrammeIntent(
-            packageName = "uk.co.freeview.ch4_vod",
-            action = "android.intent.action.VIEW",
-            mimeType = "text/plain",
-        ).isComplete())
-    }
-
-    @Test
-    fun `provider programme intent requires the selected app package`() {
-        val intent = ProviderProgrammeIntent(
-            packageName = "uk.co.freeview.ch4_vod",
-            action = "android.intent.action.SEND",
-            mimeType = "ply/request",
-            stringExtras = mapOf("CONTENT_isProgram" to "true"),
-        )
-        assertTrue(intent.isComplete())
-        assertTrue(intent.matchesSelectedPackage(null))
-        assertTrue(intent.matchesSelectedPackage("uk.co.freeview.ch4_vod"))
-        assertTrue(!intent.matchesSelectedPackage("com.channel4.ondemand"))
-    }
-
-    @Test
-    fun `prime video accepts only provider-issued detail links`() {
-        val uri = "https://www.primevideo.com/detail/0OVNAWZXI8WY7LFKU410H1ERG4"
-        val intent = PrimeVideoProgrammeLink.intentOrNull(uri)
-
-        assertEquals(PrimeVideoProgrammeLink.PACKAGE_NAME, intent?.packageName)
-        assertEquals("com.amazon.ignition.IgnitionActivity", intent?.componentClassName)
-        assertEquals(uri, intent?.dataUri)
-        assertNull(PrimeVideoProgrammeLink.intentOrNull("https://www.primevideo.com/detail/Beetlejuice"))
-        assertNull(PrimeVideoProgrammeLink.intentOrNull("https://example.com/detail/0OVNAWZXI8WY7LFKU410H1ERG4"))
-    }
-
-    @Test
-    fun `bbc catalogue episode ids build the captured AIT launch format`() {
-        val captured = "https://www.live.bbctvapps.co.uk/tap/iplayer/ait/launch/iplayer.aitx?deeplink=tv/playback/urn:bbc:iplayer:episode:m002y5ls&campaign=catalogue&medium=referral&partner=net.freeviewplay"
-        assertEquals(captured, BbcIplayerProgrammeLink.aitUrlForEpisode("m002y5ls"))
-        assertEquals(captured, BbcIplayerProgrammeLink.intentOrNull(BbcIplayerProgrammeLink.aitUrlForEpisode("m002y5ls"))?.stringExtras?.get("Detail"))
-        assertEquals("https://www.bbc.co.uk/iplayer/episode/m002y5ls", BbcIplayerProgrammeLink.webUrlForEpisode("m002y5ls"))
-        assertNull(BbcIplayerProgrammeLink.aitUrlForEpisode("The Split Up"))
-        assertNull(BbcIplayerProgrammeLink.aitUrlForEpisode("m002y5ls&partner=x"))
-    }
-
-    @Test
-    fun `bbc catalogue parser keeps only real episodes`() {
-        val json = """
-            {"group_episodes":{"elements":[
-              {"type":"episode","id":"m002y5ls","title":"The Split Up","subtitle":"Series 1: Episode 1",
-               "images":{"standard":"https://ichef.bbci.co.uk/images/ic/{recipe}/p0jx1234.jpg"}},
-              {"type":"episode","id":"m002y5ls","title":"Duplicate"},
-              {"type":"episode","id":"b006m86d","title":"EastEnders","subtitle":null,
-               "images":{"standard":"https://example.com/{recipe}.jpg"}},
-              {"type":"programme","id":"b0000001","title":"Not an episode"},
-              {"type":"episode","id":"bad id","title":"Broken"},
-              {"type":"episode","id":"m00abcde","title":""}
-            ]}}
-        """.trimIndent()
-        val episodes = parseBbcIplayerEpisodes(json)
-        assertEquals(listOf("m002y5ls", "b006m86d"), episodes.map { it.id })
-        assertEquals("Series 1: Episode 1", episodes[0].subtitle)
-        assertEquals("https://ichef.bbci.co.uk/images/ic/480x270/p0jx1234.jpg", episodes[0].artworkUri)
-        assertNull(episodes[1].subtitle)
-        assertNull(episodes[1].artworkUri)
-    }
-
-    @Test
-    fun `bbc accepts only captured provider AIT episode links`() {
-        val uri = "https://www.live.bbctvapps.co.uk/tap/iplayer/ait/launch/iplayer.aitx?deeplink=tv/playback/urn:bbc:iplayer:episode:m002y5ls&campaign=catalogue&medium=referral&partner=net.freeviewplay"
-        val intent = BbcIplayerProgrammeLink.intentOrNull(uri)
-
-        assertEquals(BbcIplayerProgrammeLink.PACKAGE_NAME, intent?.packageName)
-        assertEquals(BbcIplayerProgrammeLink.PROVIDER_PACKAGE_NAME, intent?.providerPackageName)
-        assertEquals(BbcIplayerProgrammeLink.ACTION, intent?.action)
-        assertEquals(BbcIplayerProgrammeLink.MIME_TYPE, intent?.mimeType)
-        assertEquals("FVP_AIT_URL", intent?.stringExtras?.get("Request"))
-        assertEquals("CNT", intent?.stringExtras?.get("Mode"))
-        assertEquals(uri, intent?.stringExtras?.get("Detail"))
-        assertEquals(BbcIplayerProgrammeLink.CALLER, intent?.stringExtras?.get("Caller"))
-        assertTrue(intent?.matchesSelectedPackage("uk.co.freeview.bbc") == true)
-        assertTrue(intent?.matchesSelectedPackage("bbc.iplayer.android") == false)
-        assertNull(BbcIplayerProgrammeLink.intentOrNull("https://www.bbc.co.uk/iplayer/episodes/m002y5ls"))
-        assertNull(BbcIplayerProgrammeLink.intentOrNull("https://www.live.bbctvapps.co.uk/tap/iplayer/ait/launch/iplayer.aitx?deeplink=tv/playback/urn:bbc:iplayer:programme:m002y5ls"))
-    }
     @Test
     fun `legacy provider migration imports missing choices without replacing new choices`() {
         val migrated = mergeProviderSelections(
@@ -191,12 +96,6 @@ class PlaybackSafetyTest {
     }
 
     @Test
-    fun `pluto filter is explicit rather than a generic FAST bucket`() {
-        assertEquals("PLUTO TV", io.github.lozza.tellygrid.data.GuideFilter.FAST.label)
-        assertTrue(ChannelCatalog.channels.any { it.provider.id == ProviderId.PLUTO_TV })
-    }
-
-    @Test
     fun `guide date strip always offers three consecutive local dates across DST`() {
         val zone = java.time.ZoneId.of("Europe/London")
         val start = java.time.LocalDate.parse("2026-10-25")
@@ -254,20 +153,6 @@ class PlaybackSafetyTest {
     }
 
     @Test
-    fun `only exact discovery plus programme links are accepted`() {
-        val programmeLink = "https://play.discoveryplus.com/video/watch/cd9b5c04-9e6e-47a1-9b4f-8c0f2d933b51/aa8c4336-1e9d-4e1f-a399-fdf8148b7ce9"
-
-        assertEquals(programmeLink, DiscoveryProgrammeLink.verifiedOrNull("discovery", programmeLink))
-        assertNull(DiscoveryProgrammeLink.verifiedOrNull("bbc-one", programmeLink))
-        assertNull(
-            DiscoveryProgrammeLink.verifiedOrNull(
-                "discovery",
-                "https://play.discoveryplus.com/gb/channel/discovery-channel",
-            ),
-        )
-    }
-
-    @Test
     fun `sample broadcaster channels never claim direct playback rights`() {
         val broadcasterIds = setOf(
             ProviderId.BBC_IPLAYER,
@@ -322,7 +207,7 @@ class PlaybackSafetyTest {
 
     @Test
     fun `every advertised category filter has catalogue rows`() {
-        GuideCategory.values().filter { it != GuideCategory.FAST }.forEach { category ->
+        GuideCategory.values().forEach { category ->
             assertTrue(
                 "$category filter must contain at least one channel",
                 ChannelCatalog.channels.any { it.category == category },
@@ -377,16 +262,6 @@ class PlaybackSafetyTest {
             assertEquals(ProviderId.HBO_MAX, channel.provider.id)
             assertNull("HBO Max channel links are not device-verified", channel.channelUri)
         }
-    }
-
-    @Test
-    fun `every discovery plus channel has a verified live link`() {
-        ChannelCatalog.channels
-            .filter { it.provider.id == ProviderId.DISCOVERY_PLUS }
-            .forEach { channel ->
-                val uri = DiscoveryChannelAutomation.liveChannelUri(channel.xmlTvId)
-                assertTrue("${channel.displayName} needs a discovery+ live link", uri?.startsWith("https://play.discoveryplus.com/channel/watch/") == true)
-            }
     }
 
     @Test

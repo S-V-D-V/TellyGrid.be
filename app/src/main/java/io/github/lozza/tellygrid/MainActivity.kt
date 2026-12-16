@@ -29,16 +29,12 @@ import io.github.lozza.tellygrid.data.SkyGuideRepository
 import io.github.lozza.tellygrid.data.ProviderRegistry
 import io.github.lozza.tellygrid.data.GuideViewModel
 import io.github.lozza.tellygrid.data.TvPublishedRecommendations
-import io.github.lozza.tellygrid.data.BbcIplayerCatalogueRepository
-import io.github.lozza.tellygrid.data.BbcIplayerEpisode
-import io.github.lozza.tellygrid.data.ProviderId
 import io.github.lozza.tellygrid.data.TvPublishedRecommendationsRepository
 import io.github.lozza.tellygrid.data.withLocalWatchNext
 import io.github.lozza.tellygrid.playback.AppHandoffLauncher
 import io.github.lozza.tellygrid.playback.ButtonDestination
 import io.github.lozza.tellygrid.ui.RemoteNavigation
 import io.github.lozza.tellygrid.playback.HomeOverrideAccessibilityService
-import io.github.lozza.tellygrid.playback.NativeTvChannelLauncher
 import io.github.lozza.tellygrid.playback.ReminderScheduler
 import io.github.lozza.tellygrid.playback.TvAppDiscovery
 import io.github.lozza.tellygrid.ui.UnifiedGuideApp
@@ -63,7 +59,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val launcher = AppHandoffLauncher(this)
         val tiviMateRecents = io.github.lozza.tellygrid.data.TiviMateRecents(this)
-        val nativeTv = NativeTvChannelLauncher(this)
         val discovery = TvAppDiscovery(this)
         val sampleChannels = SampleGuideRepository().channels()
 
@@ -99,7 +94,6 @@ class MainActivity : ComponentActivity() {
             var channels by remember { mutableStateOf(sampleChannels) }
             var guideStatus by remember { mutableStateOf("Loading Sky listings…") }
             var publishedRecommendations by remember { mutableStateOf(TvPublishedRecommendations()) }
-            var bbcIplayerEpisodes by remember { mutableStateOf(emptyList<BbcIplayerEpisode>()) }
             var tvListingsAllowed by remember {
                 mutableStateOf(checkSelfPermission(TV_LISTINGS_PERMISSION) == PackageManager.PERMISSION_GRANTED)
             }
@@ -139,18 +133,6 @@ class MainActivity : ComponentActivity() {
                             .withLocalWatchNext(tiviMateRecents.load())
                     }
                 } else TvPublishedRecommendations(loaded = true)
-            }
-
-            LaunchedEffect(recommendationsRefresh.value) {
-                val bbcInstalled = ProviderRegistry.bbc.packageCandidates.any { packageName ->
-                    installedApps.any { it.packageName == packageName }
-                }
-                if (bbcInstalled) {
-                    val episodes = withContext(Dispatchers.IO) {
-                        BbcIplayerCatalogueRepository(this@MainActivity).load()
-                    }
-                    if (episodes.isNotEmpty()) bbcIplayerEpisodes = episodes
-                }
             }
 
             LaunchedEffect(guideSettings.reminders, notificationsAllowed) {
@@ -195,10 +177,6 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     publishedRecommendations = publishedRecommendations,
-                    bbcIplayerEpisodes = bbcIplayerEpisodes,
-                    onLaunchBbcIplayerEpisode = { episode ->
-                        launcher.launch(episode, selections[ProviderId.BBC_IPLAYER])
-                    },
                     tvListingsAllowed = tvListingsAllowed,
                     onRequestTvListingsPermission = {
                         tvListingsPermissionLauncher.launch(TV_LISTINGS_PERMISSION)
@@ -217,13 +195,6 @@ class MainActivity : ComponentActivity() {
                     onLauncherAppOrderChanged = guideViewModel::setLauncherAppOrder,
                     hiddenWatchNextPackages = guideSettings.hiddenWatchNextPackages,
                     onToggleWatchNextApp = guideViewModel::toggleWatchNextApp,
-                    onResolveNativeChannel = nativeTv::resolve,
-                    onNativeChannelFallback = { channel ->
-                        nativeTv.launchExternal(channel)
-                            ?: io.github.lozza.tellygrid.playback.LaunchResult.Failed(
-                                "The TV tuner could not open Freeview channel ${channel.lcn}",
-                            )
-                    },
                     providers = ProviderRegistry.all,
                     installedApps = installedApps,
                     suggestedApps = suggestedApps,

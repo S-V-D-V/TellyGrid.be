@@ -507,7 +507,7 @@ private fun GuideHeader(
             ProgrammeArtwork(
                 imageUri = programme?.imageUri,
                 accent = Signal,
-                action = actionLabel(channel, programme),
+                action = actionLabel(channel),
             )
         }
     }
@@ -952,11 +952,9 @@ private fun HeaderButton(text: String, onClick: () -> Unit) {
     )
 }
 
-private fun actionLabel(channel: GuideChannel?, programme: Programme?): String = when (val target = channel?.playback) {
+private fun actionLabel(channel: GuideChannel?): String = when (val target = channel?.playback) {
     is PlaybackTarget.ProviderHandoff -> when {
-        programme?.contentUri != null -> "OPEN EPISODE  ›"
         target.channelUri != null -> "WATCH LIVE  ›"
-        target.terrestrialLcn != null -> "WATCH LIVE  ›"
         else -> "OPEN ${target.provider.displayName.uppercase()}  ›"
     }
     is PlaybackTarget.LicensedStream -> "WATCH  ›"
@@ -976,8 +974,6 @@ private val GuideFilter.compactLabel: String
     get() = when (this) {
         GuideFilter.ALL -> "ALL"
         GuideFilter.FAVOURITES -> "FAV"
-        GuideFilter.FREEVIEW -> "TV"
-        GuideFilter.FAST -> "PLUTO TV"
         GuideFilter.TIVIMATE -> "TIVI"
         GuideFilter.ENTERTAINMENT -> "ENT"
         GuideFilter.MOVIES -> "FILMS"

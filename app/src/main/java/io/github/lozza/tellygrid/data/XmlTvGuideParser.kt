@@ -25,7 +25,6 @@ class XmlTvGuideParser {
         var description = ""
         var imageUri: String? = null
         var episodeLabel: String? = null
-        var contentUri: String? = null
 
         while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
@@ -38,7 +37,6 @@ class XmlTvGuideParser {
                         description = ""
                         imageUri = null
                         episodeLabel = null
-                        contentUri = null
                     }
                     "title" -> if (activeChannel != null) title = parser.nextText().trim()
                     "desc" -> if (activeChannel != null) description = parser.nextText().trim()
@@ -51,12 +49,8 @@ class XmlTvGuideParser {
                     "episode-num" -> if (activeChannel != null) {
                         val system = parser.getAttributeValue(null, "system")
                         val value = parser.nextText().trim()
-                        when (system) {
-                            "onscreen" -> episodeLabel = value.takeIf { it.isNotBlank() }
-                            "discoveryplus" -> contentUri = value
-                        }
+                        if (system == "onscreen") episodeLabel = value.takeIf { it.isNotBlank() }
                     }
-                    "url" -> if (activeChannel != null) contentUri = parser.nextText().trim()
                 }
                 XmlPullParser.END_TAG -> if (parser.name == "programme") {
                     val channelId = activeChannel
@@ -72,10 +66,6 @@ class XmlTvGuideParser {
                                 endsAt = endsAt,
                                 imageUri = imageUri,
                                 episodeLabel = episodeLabel,
-                                contentUri = DiscoveryProgrammeLink.verifiedOrNull(channelId, contentUri)
-                                    ?: BbcIplayerProgrammeLink.verifiedOrNull(contentUri.takeIf {
-                                        ChannelCatalog.byXmlTvId[channelId]?.provider?.id == ProviderId.BBC_IPLAYER
-                                    }),
                             ),
                         )
                     }
@@ -116,9 +106,7 @@ class XmlTvGuideParser {
                 category = catalog.category,
                 playback = PlaybackTarget.ProviderHandoff(
                     provider = catalog.provider,
-                    channelId = catalog.id,
                     channelUri = catalog.channelUri,
-                    terrestrialLcn = catalog.terrestrialLcn,
                 ),
                 programmes = schedule,
             )

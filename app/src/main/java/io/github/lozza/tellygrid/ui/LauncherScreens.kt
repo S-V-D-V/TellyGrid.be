@@ -86,13 +86,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.lozza.tellygrid.data.GuideChannel
-import io.github.lozza.tellygrid.data.GuideCategory
 import io.github.lozza.tellygrid.data.PlaybackTarget
 import io.github.lozza.tellygrid.data.Programme
 import io.github.lozza.tellygrid.data.ProviderId
 import io.github.lozza.tellygrid.data.ProviderRegistry
 import io.github.lozza.tellygrid.data.TvPublishedProgramme
-import io.github.lozza.tellygrid.data.BbcIplayerEpisode
 import io.github.lozza.tellygrid.data.FavouriteShow
 import io.github.lozza.tellygrid.data.FavouriteSource
 import io.github.lozza.tellygrid.data.asFavourite
@@ -159,8 +157,6 @@ fun LauncherHomeScreen(
     onWatchProgramme: (GuideChannel, Programme) -> Unit,
     onLaunchApp: (InstalledTvApp) -> Unit,
     onOpenPublishedProgramme: (TvPublishedProgramme) -> Unit,
-    bbcIplayerEpisodes: List<BbcIplayerEpisode>,
-    onOpenBbcIplayerEpisode: (BbcIplayerEpisode) -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onSetDefaultLauncher: () -> Unit,
@@ -204,15 +200,9 @@ fun LauncherHomeScreen(
         }
     }
     val watchNextItems = spreadAcrossApps(allShelfItems.sortedWith(compareBy<LauncherShelfItem> { it.programme.startsAt.isAfter(now) }.thenBy { it.programme.startsAt }))
-    // Live channel listings are not on-demand recommendations. Only populate
-    // these shelves with programmes that have an exact provider-issued link.
-    val linkedProgrammeItems = allShelfItems.filter { it.programme.programmeIntent != null || it.programme.contentUri != null }
-    val seriesItems = spreadAcrossApps(linkedProgrammeItems.filter { it.channel.category != GuideCategory.MOVIES })
-    val movieItems = spreadAcrossApps(linkedProgrammeItems.filter { it.channel.category == GuideCategory.MOVIES })
     val providerShelves = linkedProviderApps.entries.mapNotNull { (providerId, app) ->
         val items = allShelfItems
-            // Free-to-air channels (e.g. Sky Mix on Freeview) belong to the TV's tuner, not the app shelf.
-            .filter { it.channel.providerId() == providerId && (it.channel.playback as? PlaybackTarget.ProviderHandoff)?.terrestrialLcn == null }
+            .filter { it.channel.providerId() == providerId }
             .groupBy { it.channel.id }
             .values
             .mapNotNull { it.firstOrNull() }
@@ -225,16 +215,14 @@ fun LauncherHomeScreen(
     val installedByPackage = remember(installedApps) { installedApps.associateBy { it.packageName } }
     // Build nothing until the TV's recommendations have been read, so the banner doesn't
     // flash the live-TV slide and then jump to an app pick once they arrive.
-    val heroSlides = remember(publishedRecommendations, bbcIplayerEpisodes, installedByPackage, hiddenWatchNextPackages, featuredProgramme) {
+    val heroSlides = remember(publishedRecommendations, installedByPackage, hiddenWatchNextPackages, featuredProgramme) {
         if (!publishedRecommendations.loaded) return@remember null
         buildHeroSlides(
             publishedRecommendations = publishedRecommendations,
-            bbcIplayerEpisodes = bbcIplayerEpisodes,
             installedByPackage = installedByPackage,
             hiddenWatchNextPackages = hiddenWatchNextPackages,
             live = featuredChannel?.let { channel -> featuredProgramme?.let { channel to it } },
             onOpenPublishedProgramme = onOpenPublishedProgramme,
-            onOpenBbcIplayerEpisode = onOpenBbcIplayerEpisode,
             onWatchProgramme = onWatchProgramme,
         )
     }
@@ -327,29 +315,6 @@ fun LauncherHomeScreen(
                 }
             }
         }
-        // BBC publishes no Android TV rows, so its shelf comes from BBC's own catalogue.
-        val bbcApp = ProviderRegistry.bbc.packageCandidates.firstNotNullOfOrNull(installedByPackage::get)
-        if (bbcApp != null && bbcIplayerEpisodes.isNotEmpty()) item {
-            HomeSection {
-                SectionHeading("BBC IPLAYER")
-                Spacer(Modifier.height(14.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    items(bbcIplayerEpisodes, key = { it.id }) { episode ->
-                        val favourite = episode.asFavourite()
-                        RecommendationCard(
-                            title = episode.title,
-                            caption = episode.subtitle,
-                            artworkUri = episode.artworkUri,
-                            appLabel = "BBC iPlayer",
-                            onClick = { onOpenBbcIplayerEpisode(episode) },
-                            favourite = favourite.key in favouriteKeys,
-                            onOptions = { openActions(favourite) { onOpenBbcIplayerEpisode(episode) } },
-                            onRecord = { onToggleFavourite(favourite) },
-                        )
-                    }
-                }
-            }
-        }
         streamingApps
             .filterNot { it.packageName in io.github.lozza.tellygrid.data.TiviMate.packageNames }
             .sortedBy { if (streamingRecommendationKey(it) == "hbo") 0 else 1 }.forEach { app ->
@@ -373,28 +338,15 @@ fun LauncherHomeScreen(
                 LauncherShelf("ON NOW", "", watchNextItems, onWatchProgramme, favouriteKeys, onToggleFavourite, openActions)
             }
         }
-        if (seriesItems.isNotEmpty()) item {
-            HomeSection {
-                LauncherShelf("RECOMMENDED SERIES", "", seriesItems, onWatchProgramme, favouriteKeys, onToggleFavourite, openActions)
-            }
-        }
-        if (movieItems.isNotEmpty()) item {
-            HomeSection {
-                LauncherShelf("RECOMMENDED MOVIES", "", movieItems, onWatchProgramme, favouriteKeys, onToggleFavourite, openActions)
-            }
-        }
         providerShelves.forEach { (providerId, app, items) ->
             item {
                 HomeSection {
-                    // Keep the shelf identity tied to the catalogue provider. The
-                    // installed app label may be a wrapper such as "Freeview Play"
-                    // and must not rename NOW/Sky recommendations.
+                    // Name the shelf after the catalogue provider, not the installed app's label.
                     val providerName = ProviderRegistry.all
                         .firstOrNull { it.id == providerId }
                         ?.displayName
                         ?: app.label
-                    val shelfName = if (providerId == ProviderId.NOW) "NOW TV" else "${providerName.uppercase()} LIVE TV"
-                    LauncherShelf(shelfName, "", items, onWatchProgramme, favouriteKeys, onToggleFavourite, openActions)
+                    LauncherShelf("${providerName.uppercase()} LIVE TV", "", items, onWatchProgramme, favouriteKeys, onToggleFavourite, openActions)
                 }
             }
         }
@@ -699,16 +651,14 @@ private data class HeroSlide(
 
 /**
  * Up to 12 banner slides, alternating between sources so no single app or the live
- * guide dominates: app recommendations, BBC iPlayer, recently watched, then live TV.
+ * guide dominates: app recommendations, recently watched, then live TV.
  */
 private fun buildHeroSlides(
     publishedRecommendations: TvPublishedRecommendations,
-    bbcIplayerEpisodes: List<BbcIplayerEpisode>,
     installedByPackage: Map<String, InstalledTvApp>,
     hiddenWatchNextPackages: Set<String>,
     live: Pair<GuideChannel, Programme>?,
     onOpenPublishedProgramme: (TvPublishedProgramme) -> Unit,
-    onOpenBbcIplayerEpisode: (BbcIplayerEpisode) -> Unit,
     onWatchProgramme: (GuideChannel, Programme) -> Unit,
 ): List<HeroSlide> {
     fun TvPublishedProgramme.toSlide(app: InstalledTvApp, subtitle: String) = HeroSlide(
@@ -729,18 +679,6 @@ private fun buildHeroSlides(
             val app = installedByPackage.getValue(packageName)
             groups += programmes.take(3).map { it.toSlide(app, "Recommended by ${app.label}") }.toMutableList()
         }
-    bbcIplayerEpisodes.filter { it.artworkUri != null }.take(3).map { episode ->
-        HeroSlide(
-            label = "BBC IPLAYER",
-            title = episode.title,
-            synopsis = episode.subtitle ?: "Popular on BBC iPlayer",
-            imageUri = episode.artworkUri,
-            logoUri = null,
-            action = "WATCH ON IPLAYER  ›",
-            onSelect = { onOpenBbcIplayerEpisode(episode) },
-            favourite = episode.asFavourite(),
-        )
-    }.takeIf { it.isNotEmpty() }?.let { groups += it.toMutableList() }
     publishedRecommendations.watchNext
         .filter { it.artworkUri != null && it.packageName in installedByPackage && it.packageName !in hiddenWatchNextPackages }
         .take(3)
@@ -776,7 +714,7 @@ private fun RotatingHero(
 ) {
     var index by remember { mutableIntStateOf(0) }
     var shownTitle by remember { mutableStateOf<String?>(null) }
-    // When the list changes (e.g. iPlayer arrives), stay on the title already showing.
+    // When the list changes (e.g. app recommendations arrive), stay on the title already showing.
     LaunchedEffect(slides) {
         val same = slides.indexOfFirst { it.title == shownTitle }
         if (same >= 0) index = same
@@ -1355,12 +1293,10 @@ fun LauncherFavouritesScreen(
                         val app = show.packageName?.let(appsByPackage::get)
                         val badge = when (show.source) {
                             FavouriteSource.APP -> app?.label ?: show.subtitle ?: "APP"
-                            FavouriteSource.BBC_IPLAYER -> "BBC iPlayer"
                             FavouriteSource.GUIDE -> airing?.channel?.name ?: show.channelName ?: "TV GUIDE"
                         }
                         val caption = when (show.source) {
                             FavouriteSource.APP -> if (app == null) "App not installed" else "Open in ${app.label}"
-                            FavouriteSource.BBC_IPLAYER -> "Watch on BBC iPlayer"
                             FavouriteSource.GUIDE -> when {
                                 airing == null -> "Not in the guide right now"
                                 airing.onNow -> "On now until ${timeOfDay(airing.programme.endsAt)}"

@@ -15,7 +15,6 @@ class SkyGuideRepository(private val context: Context) {
     private val parser = XmlTvGuideParser()
     private val cacheFile = File(context.filesDir, "sky-guide.xml")
     private val demoFallback by lazy { SampleGuideRepository().channels() }
-    private val plutoGuide = PlutoGuideRepository(context)
 
     fun load(): GuideLoadResult {
         val bundled by lazy { context.assets.open("sky-guide.xml").use(parser::parse) }
@@ -31,7 +30,7 @@ class SkyGuideRepository(private val context: Context) {
                     )
                 }
         } else null
-        val base = if (BuildConfig.EPG_URL.isNotBlank()) {
+        return if (BuildConfig.EPG_URL.isNotBlank()) {
             cachedResult ?: runCatching { download(BuildConfig.EPG_URL) }.getOrNull()?.let { bytes ->
                 val channels = bytes.inputStream().use(parser::parse)
                 if (hasUsableSkyListings(channels)) {
@@ -73,16 +72,6 @@ class SkyGuideRepository(private val context: Context) {
             "Sky listings unavailable — showing demo data",
             )
         }
-
-        val pluto = plutoGuide.enrich(base.channels)
-        return base.copy(
-            channels = pluto.channels,
-            status = if (pluto.refreshedChannelCount > 0) {
-                "${base.status} · Pluto TV listings updated"
-            } else {
-                base.status
-            },
-        )
     }
 
     private fun download(feedUrl: String): ByteArray {
@@ -108,8 +97,7 @@ internal fun hasUsableListings(channels: List<GuideChannel>): Boolean =
 
 /**
  * A feed is only a valid Sky guide when it contains current data for the
- * main terrestrial rows. Pluto/FAST rows can refresh independently and must
- * not make a mostly-empty Sky feed look healthy.
+ * main terrestrial rows.
  */
 internal fun hasUsableSkyListings(channels: List<GuideChannel>): Boolean {
     val coreIds = setOf("bbc-one", "bbc-two", "itv1", "channel-4", "five")

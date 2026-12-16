@@ -26,10 +26,6 @@ private val Context.guideDataStore by preferencesDataStore(name = "tellygrid_gui
 enum class GuideFilter(val label: String) {
     ALL("ALL CHANNELS"),
     FAVOURITES("FAVOURITES"),
-    FREEVIEW("FREEVIEW"),
-    // Persist the stable FAST enum name, but describe the currently curated
-    // provider instead of exposing opaque implementation jargon.
-    FAST("PLUTO TV"),
     TIVIMATE("TIVIMATE"),
     ENTERTAINMENT("ENTERTAINMENT"),
     MOVIES("MOVIES"),
@@ -382,11 +378,6 @@ fun List<GuideChannel>.forGuideSettings(settings: GuideSettings): List<GuideChan
         when (settings.filter) {
             GuideFilter.ALL -> true
             GuideFilter.FAVOURITES -> channel.id in settings.favouriteChannelIds
-            GuideFilter.FREEVIEW -> (channel.playback as? PlaybackTarget.ProviderHandoff)?.terrestrialLcn != null
-            // "PLUTO TV" is a provider view, not a genre. Pluto movie, sport
-            // and kids rows must still participate in the matching genre view.
-            GuideFilter.FAST ->
-                (channel.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == ProviderId.PLUTO_TV
             GuideFilter.TIVIMATE -> channel.playback is PlaybackTarget.PublishedChannel
             GuideFilter.ENTERTAINMENT -> channel.category == GuideCategory.ENTERTAINMENT
             GuideFilter.MOVIES -> channel.category == GuideCategory.MOVIES

@@ -32,12 +32,6 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data
-                android:mimeType="vnd.android.cursor.item/channel"
-                android:scheme="content" />
-        </intent>
         <!-- Routes into the TV's Accessibility settings for the Home override setup screen. -->
         <intent>
             <action android:name="android.settings.ACCESSIBILITY_TV_OEM_LINK" />

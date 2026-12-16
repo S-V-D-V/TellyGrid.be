@@ -42,8 +42,6 @@ class SampleGuideRepository(private val clock: Clock = Clock.systemUTC()) {
             logoUri = ChannelLogoCatalog.logoFor(id),
             playback = PlaybackTarget.ProviderHandoff(
                 provider = provider,
-                channelId = id,
-                terrestrialLcn = number.takeIf { it in 1..5 },
             ),
             programmes = listOf(
                 Programme("$id-now", nowTitle, "Illustrative guide data — connect a licensed EPG for production.", firstStart, firstEnd),
