@@ -1,5 +1,6 @@
 package io.github.lozza.tellygrid.ui
 
+import io.github.lozza.tellygrid.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -114,7 +115,7 @@ fun HomeOverrideSetupScreen(
                     Text(
                         "Android 13 and newer blocks this switch for apps installed outside the Play Store, " +
                             "which is why it flips back off. No ⋮ menu? From a computer run: " +
-                            "adb shell appops set io.github.lozza.tellygrid ACCESS_RESTRICTED_SETTINGS allow",
+                            "adb shell appops set ${BuildConfig.APPLICATION_ID} ACCESS_RESTRICTED_SETTINGS allow",
                         color = ScreenMuted,
                         fontSize = 13.sp,
                     )

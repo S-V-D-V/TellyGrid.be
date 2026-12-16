@@ -2,26 +2,12 @@ package io.github.lozza.tellygrid.data
 
 import java.time.Instant
 
-enum class ProviderId {
-    BBC_IPLAYER,
-    ITVX,
-    CHANNEL_4,
-    FIVE,
-    U,
-    NOW,
-    DISCOVERY_PLUS,
-    HBO_MAX,
-    PLUTO_TV,
-    OWNED_STREAM
-}
+enum class ProviderId { VRT_MAX, VTM_GO, PLAY, OWNED_STREAM }
 
 /** A stable, user-facing grouping. It is never derived from an external XMLTV name. */
 enum class GuideCategory {
     ENTERTAINMENT,
-    MOVIES,
-    SPORT,
     KIDS,
-    NEWS,
     DOCUMENTARY,
 }
 
@@ -44,8 +30,8 @@ sealed interface PlaybackTarget {
     ) : PlaybackTarget
 
     /**
-     * `channelUri` stays null until a provider channel link has been verified on a
-     * supported TV device; the installed app remains the safe fallback.
+     * `channelUri` only goes to an installed provider app that declares it can open it;
+     * otherwise the app opens at its home screen. Null where the provider has no such link.
      */
     data class ProviderHandoff(
         val provider: ProviderApp,
@@ -82,3 +68,5 @@ data class GuideChannel(
     val playback: PlaybackTarget,
     val programmes: List<Programme>,
 )
+
+fun GuideChannel.providerId(): ProviderId? = (playback as? PlaybackTarget.ProviderHandoff)?.provider?.id

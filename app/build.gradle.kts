@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.lozza.tellygrid"
+        applicationId = "be.svdv.tellygrid"
         minSdk = 26
         targetSdk = 35
         versionCode = 12
@@ -17,7 +17,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val epgUrl = providers.gradleProperty("EPG_URL")
-            .orElse("https://lozza.github.io/TellyGrid/guide.xml")
+            .orElse("https://s-v-d-v.github.io/TellyGrid.be/guide.xml")
             .get()
         buildConfigField("String", "EPG_URL", "\"${epgUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }

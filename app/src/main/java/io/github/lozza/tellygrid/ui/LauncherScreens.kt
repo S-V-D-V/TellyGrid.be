@@ -86,7 +86,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.lozza.tellygrid.data.GuideChannel
-import io.github.lozza.tellygrid.data.PlaybackTarget
 import io.github.lozza.tellygrid.data.Programme
 import io.github.lozza.tellygrid.data.ProviderId
 import io.github.lozza.tellygrid.data.ProviderRegistry
@@ -95,6 +94,7 @@ import io.github.lozza.tellygrid.data.FavouriteShow
 import io.github.lozza.tellygrid.data.FavouriteSource
 import io.github.lozza.tellygrid.data.asFavourite
 import io.github.lozza.tellygrid.data.nextAiring
+import io.github.lozza.tellygrid.data.providerId
 import io.github.lozza.tellygrid.data.TvPublishedRecommendations
 import io.github.lozza.tellygrid.playback.InstalledTvApp
 import java.time.Instant
@@ -479,8 +479,6 @@ private fun spreadAcrossApps(items: List<LauncherShelfItem>, limit: Int = 8): Li
     return result
 }
 
-private fun GuideChannel.providerId(): ProviderId? = (playback as? PlaybackTarget.ProviderHandoff)?.provider?.id
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LauncherAppsScreen(
@@ -612,11 +610,14 @@ fun LauncherAppsScreen(
     }
 }
 
+private val broadcasterAppPackages = ProviderRegistry.all.flatMap { it.packageCandidates }.toSet()
+
 private fun isHomeStreamingApp(app: InstalledTvApp): Boolean {
     val searchable = "${app.label} ${app.packageName}".lowercase()
-    return searchable.contains("netflix") ||
+    return app.packageName in broadcasterAppPackages ||
+        searchable.contains("streamz") ||
+        searchable.contains("netflix") ||
         searchable.contains("prime video") || searchable.contains("primevideo") ||
-        searchable.contains("now tv") || searchable.contains("nowtv") ||
         searchable.contains("hbo max") || searchable.contains("hbomax") || searchable.contains("com.wbd.stream") ||
         searchable.contains("disney+") || searchable.contains("disneyplus")
 }

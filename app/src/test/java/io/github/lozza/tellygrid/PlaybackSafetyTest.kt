@@ -28,35 +28,35 @@ class PlaybackSafetyTest {
     @Test
     fun `legacy provider migration imports missing choices without replacing new choices`() {
         val migrated = mergeProviderSelections(
-            existing = mapOf(ProviderId.NOW to "retail.now"),
+            existing = mapOf(ProviderId.VTM_GO to "retail.vtmgo"),
             legacy = mapOf(
-                ProviderId.NOW to "old.now",
-                ProviderId.BBC_IPLAYER to "legacy.bbc",
+                ProviderId.VTM_GO to "old.vtmgo",
+                ProviderId.VRT_MAX to "legacy.vrtmax",
             ),
         )
 
-        assertEquals("retail.now", migrated[ProviderId.NOW])
-        assertEquals("legacy.bbc", migrated[ProviderId.BBC_IPLAYER])
+        assertEquals("retail.vtmgo", migrated[ProviderId.VTM_GO])
+        assertEquals("legacy.vrtmax", migrated[ProviderId.VRT_MAX])
     }
 
     @Test
     fun `provider filter combines safely with the visible guide`() {
-        val nowOnly = SampleGuideRepository().channels().forGuideSettings(
-            GuideSettings(providerFilter = ProviderId.NOW),
+        val vtmGoOnly = SampleGuideRepository().channels().forGuideSettings(
+            GuideSettings(providerFilter = ProviderId.VTM_GO),
         )
 
-        assertEquals(listOf("sky-atlantic"), nowOnly.map { it.id })
+        assertEquals(listOf("vtm"), vtmGoOnly.map { it.id })
     }
 
     @Test
     fun `guide search groups current upcoming and later results without ended listings`() {
         val now = Instant.parse("2026-09-05T12:00:00Z")
         val channel = SampleGuideRepository(java.time.Clock.fixed(now, java.time.ZoneOffset.UTC)).channels().first()
-        val results = searchGuide(listOf(channel), "bbc", now)
+        val results = searchGuide(listOf(channel), "vtm", now)
 
         assertEquals(listOf("On now", "Starting soon"), results.map { it.section.label })
-        assertEquals("Morning Live", results.first().results.single().programme.title)
-        assertEquals("BBC News at One", results.last().results.single().programme.title)
+        assertEquals("Familie", results.first().results.single().programme.title)
+        assertEquals("VTM Nieuws", results.last().results.single().programme.title)
     }
 
     @Test
@@ -88,11 +88,11 @@ class PlaybackSafetyTest {
 
     @Test
     fun `disabled provider rows are excluded without changing saved choices`() {
-        val settings = GuideSettings(disabledProviderIds = setOf(ProviderId.NOW))
+        val settings = GuideSettings(disabledProviderIds = setOf(ProviderId.VTM_GO))
         val visible = SampleGuideRepository().channels().forGuideSettings(settings)
 
-        assertTrue(visible.none { (it.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == ProviderId.NOW })
-        assertEquals(setOf(ProviderId.NOW), settings.disabledProviderIds)
+        assertTrue(visible.none { (it.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == ProviderId.VTM_GO })
+        assertEquals(setOf(ProviderId.VTM_GO), settings.disabledProviderIds)
     }
 
     @Test
@@ -154,16 +154,7 @@ class PlaybackSafetyTest {
 
     @Test
     fun `sample broadcaster channels never claim direct playback rights`() {
-        val broadcasterIds = setOf(
-            ProviderId.BBC_IPLAYER,
-            ProviderId.ITVX,
-            ProviderId.CHANNEL_4,
-            ProviderId.FIVE,
-            ProviderId.U,
-            ProviderId.NOW,
-            ProviderId.DISCOVERY_PLUS,
-            ProviderId.HBO_MAX,
-        )
+        val broadcasterIds = setOf(ProviderId.VRT_MAX, ProviderId.VTM_GO, ProviderId.PLAY)
 
         SampleGuideRepository().channels().forEach { channel ->
             val handoff = channel.playback as? PlaybackTarget.ProviderHandoff
@@ -173,27 +164,10 @@ class PlaybackSafetyTest {
     }
 
     @Test
-    fun `Sky catalog always hands off to an authorised provider app`() {
+    fun `catalog always hands off to an authorised provider app`() {
         ChannelCatalog.channels.forEach { channel ->
             assertTrue(channel.provider.id != ProviderId.OWNED_STREAM)
         }
-    }
-
-    @Test
-    fun `Pluto FAST channels use the verified Android TV entry route`() {
-        val plutoChannels = ChannelCatalog.channels.filter { it.provider.id == ProviderId.PLUTO_TV }
-
-        assertTrue("The curated Pluto row should have useful breadth", plutoChannels.size >= 25)
-        plutoChannels.forEach { channel ->
-            assertTrue(
-                "${channel.displayName} must use Pluto's verified live-TV route",
-                channel.channelUri?.startsWith("https://pluto.tv/gb_ie/watch/live-tv/") == true,
-            )
-            assertEquals(ProviderId.PLUTO_TV, channel.provider.id)
-        }
-        assertTrue(plutoChannels.any { it.category == GuideCategory.MOVIES })
-        assertTrue(plutoChannels.any { it.category == GuideCategory.SPORT })
-        assertTrue(plutoChannels.any { it.category == GuideCategory.KIDS })
     }
 
     @Test
@@ -213,96 +187,6 @@ class PlaybackSafetyTest {
                 ChannelCatalog.channels.any { it.category == category },
             )
         }
-        assertTrue(ChannelCatalog.channels.count { it.category == GuideCategory.MOVIES } >= 5)
-        assertTrue(ChannelCatalog.channels.count { it.category == GuideCategory.SPORT } >= 8)
-        assertTrue(ChannelCatalog.channels.count { it.category == GuideCategory.KIDS } >= 5)
-        assertTrue(ChannelCatalog.channels.count { it.category == GuideCategory.NEWS } >= 2)
-        assertTrue(ChannelCatalog.channels.count { it.category == GuideCategory.DOCUMENTARY } >= 5)
     }
 
-    @Test
-    fun `NOW entertainment lineup includes advertised channels`() {
-        val expected = setOf("sky-one", "u-gold", "u-alibi", "mtv", "comedy-central", "sky-kids", "sky-mix")
-        assertEquals(expected, ChannelCatalog.byXmlTvId.keys.intersect(expected))
-        expected.forEach { id ->
-            assertEquals(ProviderId.NOW, ChannelCatalog.byXmlTvId.getValue(id).provider.id)
-        }
-    }
-
-    @Test
-    fun `every NOW channel has a channel-specific deep link`() {
-        ChannelCatalog.channels
-            .filter { it.provider.id == ProviderId.NOW }
-            .forEach { channel ->
-                assertTrue("${channel.displayName} needs a NOW channel link", channel.channelUri != null)
-                assertTrue(channel.channelUri!!.contains("%22serviceKey%22"))
-            }
-    }
-
-    @Test
-    fun `discovery plus lineup includes its UK entertainment channels, not HGTV which the UK app lacks`() {
-        val expected = setOf(
-            "discovery", "tlc", "quest", "quest-red", "investigation-discovery",
-            "food-network", "dmax", "animal-planet", "discovery-science", "really",
-            "discovery-history", "discovery-turbo",
-        )
-        assertEquals(expected, ChannelCatalog.byXmlTvId.keys.intersect(expected))
-        assertTrue("hgtv" !in ChannelCatalog.byXmlTvId)
-        expected.forEach { id ->
-            assertEquals(ProviderId.DISCOVERY_PLUS, ChannelCatalog.byXmlTvId.getValue(id).provider.id)
-        }
-    }
-
-    @Test
-    fun `HBO Max lineup contains the four documented TNT Sports channels`() {
-        val expected = setOf("tnt-sports-1", "tnt-sports-2", "tnt-sports-3", "tnt-sports-4")
-        assertEquals(expected, ChannelCatalog.byXmlTvId.keys.intersect(expected))
-        expected.forEach { id ->
-            val channel = ChannelCatalog.byXmlTvId.getValue(id)
-            assertEquals(ProviderId.HBO_MAX, channel.provider.id)
-            assertNull("HBO Max channel links are not device-verified", channel.channelUri)
-        }
-    }
-
-    @Test
-    fun `main terrestrial channels carry their Freeview logical channel numbers`() {
-        val expected = mapOf(
-            "bbc-one" to 1,
-            "bbc-two" to 2,
-            "itv1" to 3,
-            "channel-4" to 4,
-            "five" to 5,
-        )
-
-        expected.forEach { (id, lcn) ->
-            assertEquals(lcn, ChannelCatalog.byXmlTvId.getValue(id).terrestrialLcn)
-        }
-    }
-
-    @Test
-    fun `retail BBC and ITV core channels have provider-owned live links`() {
-        val expectedProviders = mapOf(
-            "bbc-one" to ProviderId.BBC_IPLAYER,
-            "bbc-two" to ProviderId.BBC_IPLAYER,
-            "bbc-three" to ProviderId.BBC_IPLAYER,
-            "bbc-four" to ProviderId.BBC_IPLAYER,
-            "itv1" to ProviderId.ITVX,
-            "itv2" to ProviderId.ITVX,
-            "itv3" to ProviderId.ITVX,
-            "itv4" to ProviderId.ITVX,
-        )
-
-        expectedProviders.forEach { (id, providerId) ->
-            val channel = ChannelCatalog.byXmlTvId.getValue(id)
-            assertEquals(providerId, channel.provider.id)
-            assertTrue("${channel.displayName} needs a retail-app channel link", channel.channelUri != null)
-        }
-    }
-
-    @Test
-    fun `expanded terrestrial lineup has unique Freeview channel numbers`() {
-        val freeview = ChannelCatalog.channels.filter { it.terrestrialLcn != null }
-        assertTrue(freeview.size >= 30)
-        assertEquals(freeview.size, freeview.map { it.terrestrialLcn }.distinct().size)
-    }
 }

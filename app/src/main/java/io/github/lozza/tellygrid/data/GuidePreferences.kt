@@ -26,12 +26,12 @@ private val Context.guideDataStore by preferencesDataStore(name = "tellygrid_gui
 enum class GuideFilter(val label: String) {
     ALL("ALL CHANNELS"),
     FAVOURITES("FAVOURITES"),
+    VRT("VRT"),
+    VTM("VTM"),
+    PLAY("PLAY"),
     TIVIMATE("TIVIMATE"),
     ENTERTAINMENT("ENTERTAINMENT"),
-    MOVIES("MOVIES"),
-    SPORT("SPORT"),
     KIDS("KIDS"),
-    NEWS("NEWS"),
     DOCUMENTARY("DOCUMENTARY"),
 }
 
@@ -370,27 +370,23 @@ internal fun GuideReminder.sameProgramme(other: GuideReminder): Boolean =
 fun List<GuideChannel>.forGuideSettings(settings: GuideSettings): List<GuideChannel> {
     val visible = filterNot { channel ->
         channel.id in settings.hiddenChannelIds ||
-            ((channel.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id?.let {
-                it in settings.disabledProviderIds
-            } == true)
+            channel.providerId()?.let { it in settings.disabledProviderIds } == true
     }
     val categoryFiltered = visible.filter { channel ->
         when (settings.filter) {
             GuideFilter.ALL -> true
             GuideFilter.FAVOURITES -> channel.id in settings.favouriteChannelIds
+            GuideFilter.VRT -> channel.providerId() == ProviderId.VRT_MAX
+            GuideFilter.VTM -> channel.providerId() == ProviderId.VTM_GO
+            GuideFilter.PLAY -> channel.providerId() == ProviderId.PLAY
             GuideFilter.TIVIMATE -> channel.playback is PlaybackTarget.PublishedChannel
             GuideFilter.ENTERTAINMENT -> channel.category == GuideCategory.ENTERTAINMENT
-            GuideFilter.MOVIES -> channel.category == GuideCategory.MOVIES
-            GuideFilter.SPORT -> channel.category == GuideCategory.SPORT
             GuideFilter.KIDS -> channel.category == GuideCategory.KIDS
-            GuideFilter.NEWS -> channel.category == GuideCategory.NEWS
             GuideFilter.DOCUMENTARY -> channel.category == GuideCategory.DOCUMENTARY
         }
     }
     val filtered = settings.providerFilter?.let { selectedProvider ->
-        categoryFiltered.filter {
-            (it.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == selectedProvider
-        }
+        categoryFiltered.filter { it.providerId() == selectedProvider }
     } ?: categoryFiltered
     if (settings.channelOrder.isEmpty()) return filtered
     val orderIndex = settings.channelOrder.withIndex().associate { it.value to it.index }

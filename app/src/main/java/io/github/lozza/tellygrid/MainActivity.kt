@@ -25,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.github.lozza.tellygrid.update.AppUpdater
 import io.github.lozza.tellygrid.data.SampleGuideRepository
-import io.github.lozza.tellygrid.data.SkyGuideRepository
+import io.github.lozza.tellygrid.data.GuideRepository
 import io.github.lozza.tellygrid.data.ProviderRegistry
 import io.github.lozza.tellygrid.data.GuideViewModel
 import io.github.lozza.tellygrid.data.TvPublishedRecommendations
@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 notificationsAllowed = ReminderScheduler.notificationsAllowed(this@MainActivity)
             }
             var channels by remember { mutableStateOf(sampleChannels) }
-            var guideStatus by remember { mutableStateOf("Loading Sky listings…") }
+            var guideStatus by remember { mutableStateOf("Loading listings…") }
             var publishedRecommendations by remember { mutableStateOf(TvPublishedRecommendations()) }
             var tvListingsAllowed by remember {
                 mutableStateOf(checkSelfPermission(TV_LISTINGS_PERMISSION) == PackageManager.PERMISSION_GRANTED)
@@ -113,12 +113,12 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 runCatching {
-                    withContext(Dispatchers.IO) { SkyGuideRepository(this@MainActivity).load() }
+                    withContext(Dispatchers.IO) { GuideRepository(this@MainActivity).load() }
                 }.onSuccess { result ->
                     channels = result.channels
                     guideStatus = result.status
                 }.onFailure {
-                    guideStatus = "Sky listings unavailable — showing demo data"
+                    guideStatus = "Listings unavailable — showing demo data"
                 }
             }
 

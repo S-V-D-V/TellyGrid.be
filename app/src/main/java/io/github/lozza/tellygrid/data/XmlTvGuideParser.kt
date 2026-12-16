@@ -79,10 +79,6 @@ class XmlTvGuideParser {
             val listedSchedule = programmes[catalog.xmlTvId]
                 ?.distinctBy { it.id }
                 ?.sortedBy { it.startsAt }
-                // Keep enough of the feed to cover the complete seven-day
-                // date strip. Short EPG slices made later dates look empty
-                // even though the provider had listings for them.
-                ?.take(96)
                 .orEmpty()
             val schedule = listedSchedule.ifEmpty {
                 listOf(

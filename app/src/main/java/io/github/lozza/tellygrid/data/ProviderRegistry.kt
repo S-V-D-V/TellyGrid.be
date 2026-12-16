@@ -1,74 +1,29 @@
 package io.github.lozza.tellygrid.data
 
 object ProviderRegistry {
-    val bbc = ProviderApp(
-        id = ProviderId.BBC_IPLAYER,
-        displayName = "BBC iPlayer",
-        packageCandidates = listOf("uk.co.freeview.bbc", "bbc.iplayer.android", "com.nvidia.bbciplayer"),
-        discoveryTerms = listOf("bbc", "iplayer"),
-        discoveryUris = listOf("https://www.bbc.co.uk/iplayer"),
+    val vrtMax = ProviderApp(
+        id = ProviderId.VRT_MAX,
+        displayName = "VRT MAX",
+        packageCandidates = listOf("be.vrt.vrtnu"),
+        discoveryTerms = listOf("vrt", "vrt max", "vrtnu"),
+        discoveryUris = listOf("https://www.vrt.be/vrtmax/"),
     )
-    val itvx = ProviderApp(
-        id = ProviderId.ITVX,
-        displayName = "ITVX",
-        packageCandidates = listOf("uk.co.freeview.itv", "air.ITVMobilePlayer"),
-        discoveryTerms = listOf("itv", "itvx"),
-        discoveryUris = listOf("https://www.itv.com/watch"),
-    )
-    val channel4 = ProviderApp(
-        id = ProviderId.CHANNEL_4,
-        displayName = "Channel 4",
-        packageCandidates = listOf("uk.co.freeview.ch4_vod", "com.channel4.ondemand"),
-        discoveryTerms = listOf("channel 4", "all 4", "channel4"),
-        discoveryUris = listOf("https://www.channel4.com/now/c4"),
-    )
-    val five = ProviderApp(
-        id = ProviderId.FIVE,
-        displayName = "5",
-        packageCandidates = listOf("uk.co.freeview.ch5", "com.channel5.my5", "com.mobileiq.demand5"),
-        discoveryTerms = listOf("channel 5", "my5", "channel5"),
-        discoveryUris = listOf("https://www.channel5.com/live/channel-5"),
-    )
-    val u = ProviderApp(
-        id = ProviderId.U,
-        displayName = "U",
-        packageCandidates = listOf("uk.co.freeview.uktv"),
-        discoveryTerms = listOf("u&", "uktv", "dave", "drama", "yesterday"),
-        discoveryUris = emptyList(),
-    )
-    val now = ProviderApp(
-        id = ProviderId.NOW,
-        displayName = "NOW",
-        packageCandidates = listOf("com.bskyb.nowtv.beta"),
-        discoveryTerms = listOf("now", "nowtv", "bskyb"),
-        discoveryUris = listOf("https://tv.client.ott.sky.com/"),
-    )
-    val discoveryPlus = ProviderApp(
-        id = ProviderId.DISCOVERY_PLUS,
-        displayName = "discovery+",
-        packageCandidates = listOf(
-            "com.discovery.dplay",
-            "com.discovery.discoveryplus.mobile",
-        ),
-        discoveryTerms = listOf("discovery+", "discovery plus", "dplay"),
-        discoveryUris = listOf("https://www.discoveryplus.com/gb"),
-    )
-    val hboMax = ProviderApp(
-        id = ProviderId.HBO_MAX,
-        displayName = "HBO Max",
-        packageCandidates = listOf("com.wbd.stream"),
-        discoveryTerms = listOf("hbo max", "hbomax", "wbd"),
-        discoveryUris = listOf("https://www.hbomax.com/gb/en"),
+    val vtmGo = ProviderApp(
+        id = ProviderId.VTM_GO,
+        displayName = "VTM GO",
+        packageCandidates = listOf("be.vmma.vtm.zenderapp"),
+        discoveryTerms = listOf("vtm", "vtm go"),
+        discoveryUris = listOf("https://www.vtmgo.be/vtmgo"),
     )
 
-    /** Official UK Pluto app. Channel links remain deliberately unverified. */
-    val pluto = ProviderApp(
-        id = ProviderId.PLUTO_TV,
-        displayName = "Pluto TV",
-        packageCandidates = listOf("tv.pluto.android"),
-        discoveryTerms = listOf("pluto", "pluto tv"),
-        discoveryUris = listOf("https://pluto.tv/"),
+    /** "goplay" matches both package names; a bare "play" would also match Google Play's own apps. */
+    val play = ProviderApp(
+        id = ProviderId.PLAY,
+        displayName = "Play",
+        packageCandidates = listOf("be.goplay.app", "be.goplay.app.tv"),
+        discoveryTerms = listOf("goplay"),
+        discoveryUris = listOf("https://www.play.tv/"),
     )
 
-    val all = listOf(bbc, itvx, channel4, five, u, now, discoveryPlus, hboMax, pluto)
+    val all = listOf(vrtMax, vtmGo, play)
 }
