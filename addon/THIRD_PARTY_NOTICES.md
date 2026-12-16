@@ -1,6 +1,7 @@
 # Third-party notices
 
-TV Hub is MIT-licensed. The APK includes these libraries, all under the
+Vlaamse TV-gids is derived from TV Hub, which is MIT-licensed (see NOTICE and LICENSE).
+The APK includes these libraries, all under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0):
 
 | Library | Version | Copyright |
@@ -29,5 +30,6 @@ The same notice ships in the app under Settings > About and licences (`app/src/m
 - The banner and icon are drawn by `tools/make_art.py`; the wordmark was set in Outfit (SIL Open
   Font License 1.1). No font file ships in the app.
 
-Pluto TV, Tubi, Plex, Kodi, HDHomeRun, Dispatcharr, Fire TV and Google TV are trademarks of their
-owners, named only to describe what TV Hub can open or read. TV Hub is not affiliated with them or with CleanYourTV.
+VRT MAX, VTM GO, Play, Pluto TV, Tubi, Plex, Kodi, HDHomeRun, Dispatcharr, Fire TV and Google TV are
+trademarks of their owners, named only to describe what this app can open or read. Vlaamse TV-gids is
+not affiliated with them, with CleanYourTV or with TV Hub.

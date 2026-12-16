@@ -1,5 +1,6 @@
-"""Draws TV Hub's banner and launcher icon: a rounded screen with two antennas and a live dot.
-Usage: python3 tools/make_art.py <font.ttf>  (any sans-serif TTF; the repo's PNGs used Outfit)."""
+"""Draws the banner and launcher icon: TV Hub's rounded screen with two antennas and a live dot,
+with the wordmark "Vlaamse TV-gids" on the banner.
+Usage: python3 tools/make_art.py <font.ttf>  (any bold sans-serif TTF; the banner used Noto Sans Bold)."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -25,8 +26,10 @@ def banner(font):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     glyph(d, 78 * S, 92 * S, 92 * S)
-    f = ImageFont.truetype(font, 46 * S)
-    d.text((140 * S, 90 * S), "TV Hub", font=f, fill=INK, anchor="lm")
+    small = ImageFont.truetype(font, 26 * S)
+    big = ImageFont.truetype(font, 42 * S)
+    d.text((140 * S, 79 * S), "Vlaamse", font=small, fill=ACCENT, anchor="ls")
+    d.text((140 * S, 120 * S), "TV-gids", font=big, fill=INK, anchor="ls")
     out = RES / "drawable-xhdpi" / "banner.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     im.resize((320, 180), Image.LANCZOS).save(out, optimize=True)

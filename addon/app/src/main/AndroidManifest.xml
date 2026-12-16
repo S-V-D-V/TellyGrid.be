@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Playlists, guides, logos and streams. The only permission TV Hub asks for. -->
+    <!-- Playlists, guides, logos and streams. The only permission the app asks for. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Runs on TVs only, but does not demand TV hardware so Fire TV and boxes without a tuner install it. -->
@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!--
-      Package visibility without QUERY_ALL_PACKAGES: the live-TV apps TV Hub knows by name
+      Package visibility without QUERY_ALL_PACKAGES: the live-TV apps the app knows by name
       (keep in sync with Apps.KNOWN), and any app with a TV launcher entry for "Show every TV app".
     -->
     <queries>
