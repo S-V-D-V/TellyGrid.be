@@ -21,6 +21,10 @@ jobs:
     defaults:
       run:
         working-directory: addon
+        shell: bash
+    env:
+      # The Android Gradle plugin signs debug builds with $ANDROID_USER_HOME/debug.keystore.
+      ANDROID_USER_HOME: /home/runner/android-user
     steps:
       - name: Check out
         uses: actions/checkout@v6
@@ -43,17 +47,34 @@ jobs:
       - name: Restore the debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: /home/runner/android-user/debug.keystore
           key: addon-debug-keystore-v1
+
+      - name: Make a debug signing key if the cache had none
+        run: |
+          mkdir -p "$ANDROID_USER_HOME"
+          if [ ! -f "$ANDROID_USER_HOME/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$ANDROID_USER_HOME/debug.keystore" \
+              -storepass android -keypass android -alias androiddebugkey \
+              -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
 
       - name: Test and build
         run: ./gradlew test assembleDebug
 
-      - name: Print the signing key digest
-        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep 'SHA256:'
-
       - name: Name the APK
         run: cp app/build/outputs/apk/debug/app-debug.apk vlaamse-tv-gids-debug.apk
+
+      # CleanYourTV's card prompt shows the first 12 characters of this digest.
+      - name: Check the APK is signed with the kept key
+        run: |
+          key=$(keytool -list -v -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android \
+            | sed -n 's/.*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          apk=$("$apksigner" verify --print-certs vlaamse-tv-gids-debug.apk \
+            | sed -n 's/.*certificate SHA-256 digest: //p')
+          echo "Signer SHA-256 digest: $apk"
+          [ -n "$apk" ] && [ "$key" = "$apk" ]
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
