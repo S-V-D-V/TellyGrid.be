@@ -7,6 +7,7 @@ accepts it), inferred (not tried on a TV yet) or home (no link).
 
   python3 lineup/make_m3u.py          write lineup/flanders.m3u and the copy bundled in the app
   python3 lineup/make_m3u.py --check  fail when the table has a mistake or a file is out of date
+  python3 lineup/make_m3u.py --adb    print the adb commands that open each entry on a TV
 """
 import csv
 import re
@@ -88,11 +89,27 @@ def m3u(rows):
     return "\n".join(lines) + "\n"
 
 
+def adb(rows):
+    """Opens each entry the way the add-on does: the link sent to that app only, or the app's start screen."""
+    lines = []
+    for r in rows:
+        lines.append(f"# {r['name']} ({r['number']}), {r['app']}, {r['status']}")
+        if r["link"]:
+            lines.append(f"adb shell am start -W -a android.intent.action.VIEW -d '{r['link']}' {r['app']}")
+        else:
+            lines.append(f"adb shell monkey -p {r['app']} -c android.intent.category.LEANBACK_LAUNCHER "
+                         f"-c android.intent.category.LAUNCHER 1")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     rows = read_rows()
     found = mistakes(rows)
     if found:
         sys.exit("\n".join(found))
+    if "--adb" in sys.argv[1:]:
+        print(adb(rows), end="")
+        return
     text = m3u(rows)
     names = ", ".join(str(p.relative_to(HERE.parent)) for p in OUTPUTS)
     if "--check" in sys.argv[1:]:

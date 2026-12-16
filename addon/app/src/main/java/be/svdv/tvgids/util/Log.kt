@@ -5,7 +5,7 @@ package be.svdv.tvgids.util
  * playlist URLs often carry account names and passwords. Use [redact] for anything that could.
  */
 object Log {
-    private const val TAG = "TvHub"
+    private const val TAG = "TvGids"
     fun w(msg: String, t: Throwable? = null) { android.util.Log.w(TAG, msg + (t?.let { ": " + it.javaClass.simpleName } ?: "")) }
     fun i(msg: String) { android.util.Log.i(TAG, msg) }
 
