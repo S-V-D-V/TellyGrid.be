@@ -8,7 +8,7 @@ for path in sys.argv[1:]:
     print(f"\n=== {path}: {a.get_package()} {a.get_androidversion_name()}")
     perms=[p for p in a.get_permissions() if 'tv' in p.lower() or 'EPG' in p]
     print("TV perms:", perms)
-    for act in m.iter('activity'):
+    for act in [e for t in ('activity','activity-alias') for e in m.iter(t)]:
         name=act.get(NS+'name')
         for f in act.iter('intent-filter'):
             acts=[x.get(NS+'name') for x in f.iter('action')]

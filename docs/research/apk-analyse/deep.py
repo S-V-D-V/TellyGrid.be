@@ -11,7 +11,7 @@ def resolve(v):
         try: return res.get_resolved_res_configs(int(v[1:],16))[0][1]
         except Exception as e: return v
     return v
-for act in m.iter('activity'):
+for act in [e for t in ('activity','activity-alias') for e in m.iter(t)]:
     for f in act.iter('intent-filter'):
         if not any(x.get(NS+'name')=='android.intent.action.VIEW' for x in f.iter('action')): continue
         data=[{k.replace(NS,''):resolve(v) for k,v in d.attrib.items()} for d in f.iter('data')]
