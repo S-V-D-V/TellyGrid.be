@@ -1,0 +1,64 @@
+name: Add-on APK
+
+on:
+  push:
+    branches: [cyt-addon]
+    paths:
+      - "addon/**"
+      - ".github/workflows/addon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: addon-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: addon
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          # Write the cache on this branch too, not only on the default branch.
+          cache-read-only: false
+
+      # One debug key for every build of this branch: an APK signed with another key cannot be
+      # installed over the previous one, and CleanYourTV asks again about a card whose key changed.
+      # A cache entry unused for 7 days expires; the next build then makes a new key.
+      - name: Restore the debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: addon-debug-keystore-v1
+
+      - name: Test and build
+        run: ./gradlew test assembleDebug
+
+      - name: Print the signing key digest
+        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep 'SHA256:'
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk vlaamse-tv-gids-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlaamse-tv-gids-debug
+          path: addon/vlaamse-tv-gids-debug.apk
+          retention-days: 30
+          if-no-files-found: error
