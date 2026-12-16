@@ -11,13 +11,13 @@ import be.svdv.tvgids.model.SourceStatus
 import be.svdv.tvgids.model.SourceType
 
 /** Framework SQLite: no Room, no annotation processing, nothing loaded that a TV does not need. */
-class Db(context: Context) : SQLiteOpenHelper(context, "tvhub.db", null, 2) {
+class Db(context: Context) : SQLiteOpenHelper(context, "tvhub.db", null, 3) {
 
     override fun onConfigure(db: SQLiteDatabase) { db.enableWriteAheadLogging() }
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sources(id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, enabled INTEGER NOT NULL, config TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, last_refresh INTEGER NOT NULL DEFAULT 0, channel_count INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0, error TEXT, epg TEXT)")
-        db.execSQL("CREATE TABLE streams(source_id INTEGER NOT NULL, idx INTEGER NOT NULL, name TEXT NOT NULL, number TEXT, tvg_id TEXT, tvg_name TEXT, logo TEXT, grp TEXT, url TEXT NOT NULL, ua TEXT, ref TEXT)")
+        db.execSQL("CREATE TABLE streams(source_id INTEGER NOT NULL, idx INTEGER NOT NULL, name TEXT NOT NULL, number TEXT, tvg_id TEXT, tvg_name TEXT, logo TEXT, grp TEXT, url TEXT NOT NULL, ua TEXT, ref TEXT, app TEXT)")
         db.execSQL("CREATE INDEX streams_source ON streams(source_id, idx)")
         db.execSQL("CREATE TABLE programmes(epg_id TEXT NOT NULL, start INTEGER NOT NULL, stop INTEGER NOT NULL, title TEXT NOT NULL, sub TEXT, descr TEXT, cat TEXT)")
         db.execSQL("CREATE INDEX programmes_channel ON programmes(epg_id, start)")
@@ -28,6 +28,7 @@ class Db(context: Context) : SQLiteOpenHelper(context, "tvhub.db", null, 2) {
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE sources ADD COLUMN epg TEXT")
+        if (oldVersion < 3) db.execSQL("ALTER TABLE streams ADD COLUMN app TEXT")
     }
 
     // ---- sources
@@ -92,12 +93,12 @@ class Db(context: Context) : SQLiteOpenHelper(context, "tvhub.db", null, 2) {
         db.beginTransaction()
         try {
             db.delete("streams", "source_id=?", arrayOf(sourceId.toString()))
-            val st = db.compileStatement("INSERT INTO streams(source_id, idx, name, number, tvg_id, tvg_name, logo, grp, url, ua, ref) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+            val st = db.compileStatement("INSERT INTO streams(source_id, idx, name, number, tvg_id, tvg_name, logo, grp, url, ua, ref, app) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
             list.forEachIndexed { i, r ->
                 st.clearBindings()
                 st.bindLong(1, sourceId); st.bindLong(2, i.toLong()); st.bindString(3, r.name)
                 bindOpt(st, 4, r.number); bindOpt(st, 5, r.tvgId); bindOpt(st, 6, r.tvgName); bindOpt(st, 7, r.logo); bindOpt(st, 8, r.group)
-                st.bindString(9, r.url); bindOpt(st, 10, r.userAgent); bindOpt(st, 11, r.referrer)
+                st.bindString(9, r.url); bindOpt(st, 10, r.userAgent); bindOpt(st, 11, r.referrer); bindOpt(st, 12, r.app)
                 st.executeInsert()
             }
             db.setTransactionSuccessful()
@@ -109,8 +110,8 @@ class Db(context: Context) : SQLiteOpenHelper(context, "tvhub.db", null, 2) {
         val out = ArrayList<RawChannel>()
         // Source order decides which source names a merged channel and gives its logo.
         for (sid in sourceIds) {
-            readableDatabase.rawQuery("SELECT name, number, tvg_id, tvg_name, logo, grp, url, ua, ref FROM streams WHERE source_id=? ORDER BY idx", arrayOf(sid.toString())).use { c ->
-                while (c.moveToNext()) out += RawChannel(sid, names[sid].orEmpty(), c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5), c.getString(6), c.getString(7), c.getString(8))
+            readableDatabase.rawQuery("SELECT name, number, tvg_id, tvg_name, logo, grp, url, ua, ref, app FROM streams WHERE source_id=? ORDER BY idx", arrayOf(sid.toString())).use { c ->
+                while (c.moveToNext()) out += RawChannel(sid, names[sid].orEmpty(), c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5), c.getString(6), c.getString(7), c.getString(8), c.getString(9))
             }
         }
         return out

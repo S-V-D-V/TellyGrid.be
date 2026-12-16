@@ -39,16 +39,20 @@ data class RawChannel(
     val tvgName: String? = null,
     val logo: String? = null,
     val group: String? = null,
+    /** A stream address, or for an app entry the link that app opens (app://<package> for its start screen). */
     val url: String,
     val userAgent: String? = null,
     val referrer: String? = null,
+    /** Package of the app that opens this entry (M3U tvg-app); null for a stream the player plays. */
+    val app: String? = null,
 )
 
-data class StreamRef(val url: String, val userAgent: String?, val referrer: String?, val sourceName: String)
+data class StreamRef(val url: String, val userAgent: String?, val referrer: String?, val sourceName: String, val app: String? = null)
 
 /**
  * A channel as the guide shows it. With duplicates merged, one channel can hold the streams of
- * several sources that share a tvg-id; the player falls back to the next one if a stream fails.
+ * several sources that share a tvg-id; the player falls back to the next one if a stream fails,
+ * and an app channel tries its apps in the same order.
  */
 data class Channel(
     /** Stable across refreshes; favourites and recents are stored by it. */
@@ -62,6 +66,8 @@ data class Channel(
     val streams: List<StreamRef>,
 ) {
     val sourceNames: List<String> get() = streams.map { it.sourceName }.distinct()
+    /** Watched in another app (VRT MAX, VTM GO…) rather than in the player. */
+    val opensApp: Boolean get() = streams.any { it.app != null }
 }
 
 data class Programme(

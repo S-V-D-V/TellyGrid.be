@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChannelMergerTest {
-    private fun raw(src: Long, name: String, url: String, tvg: String? = null, num: String? = null, logo: String? = null, tvgName: String? = null) =
-        RawChannel(src, "S$src", name, num, tvg, tvgName, logo, null, url)
+    private fun raw(src: Long, name: String, url: String, tvg: String? = null, num: String? = null, logo: String? = null, tvgName: String? = null, app: String? = null) =
+        RawChannel(src, "S$src", name, num, tvg, tvgName, logo, null, url, app = app)
 
     @Test fun mergesSameTvgIdAcrossSourcesKeepingBothStreams() {
         val out = ChannelMerger.merge(listOf(raw(1, "News", "http://a/1", "news", "2"), raw(2, "News HD", "http://b/1", "NEWS", logo = "http://l")), true)
@@ -62,4 +62,20 @@ class ChannelMergerTest {
     }
 
     @Test fun emptyInput() { assertTrue(ChannelMerger.merge(emptyList(), true).isEmpty()) }
+
+    @Test fun appEntriesWithTheSameTvgIdMergeIntoOneChannelInOrder() {
+        val out = ChannelMerger.merge(listOf(
+            raw(1, "Play", "https://www.goplay.be/live-kijken/play4", "Play.be", "3", app = "be.goplay.app.tv"),
+            raw(1, "Play", "https://www.play.tv/live-kijken/play", "Play.be", "3", app = "be.goplay.app"),
+            raw(2, "Play HD", "http://iptv/play.m3u8", "Play.be"),
+        ), true)
+        val play = out.single()
+        assertEquals("tvg:play.be", play.key)
+        assertEquals(listOf("be.goplay.app.tv", "be.goplay.app", null), play.streams.map { it.app })
+    }
+
+    @Test fun sameLinkForTwoAppsKeepsBoth() {
+        val out = ChannelMerger.merge(listOf(raw(1, "N", "https://n/live", "n", app = "be.one.app"), raw(1, "N", "https://n/live", "n", app = "be.two.app")), true)
+        assertEquals(listOf("be.one.app", "be.two.app"), out.single().streams.map { it.app })
+    }
 }

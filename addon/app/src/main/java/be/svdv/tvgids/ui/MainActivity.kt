@@ -12,6 +12,8 @@ import android.widget.TextView
 import be.svdv.tvgids.R
 import be.svdv.tvgids.TvHubApp
 import be.svdv.tvgids.model.Channel
+import be.svdv.tvgids.player.AppLauncher
+import be.svdv.tvgids.player.Playback
 import be.svdv.tvgids.player.PlayerActivity
 import be.svdv.tvgids.ui.Ui.dp
 import kotlinx.coroutines.MainScope
@@ -177,9 +179,13 @@ class MainActivity : Activity() {
         }
     }
 
+    /** OK on a channel: open its app, or play it. Every page goes through here. */
     fun play(list: List<Channel>, index: Int) {
-        if (list.isEmpty()) return
-        PlayerActivity.start(this, list, index)
+        when (val p = Playback.choose(list, index)) {
+            is Playback.OpenApp -> if (AppLauncher.open(this, list[index], p.steps)) repo.addRecent(list[index].key)
+            is Playback.Player -> PlayerActivity.start(this, p.queue, p.index)
+            null -> Unit
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

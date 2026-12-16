@@ -7,10 +7,18 @@ import java.io.BufferedReader
  * Reads M3U and M3U8 playlists (the extended IPTV form with #EXTINF attributes, and plain lists
  * of URLs). Only http and https streams are kept; anything else is counted as skipped, so the
  * Sources screen can say how many entries this player cannot open.
+ *
+ * An entry with a tvg-app attribute, or with an app://<package> address, is an app channel: OK
+ * opens that app instead of the player. Its address is the link the app opens, or app://<package>
+ * for the app's start screen.
  */
 object M3uParser {
     const val MAX_CHANNELS = 50_000
     private const val MAX_LINE = 16 * 1024
+    /** The address of an app entry that has no link: open the app's start screen. */
+    const val APP_HOME = "app://"
+    private val SCHEME = Regex("[a-z][a-z0-9+.-]*")
+    private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
     data class Result(val channels: List<RawChannel>, val epgUrls: List<String>, val skipped: Int, val isPlaylist: Boolean)
 
@@ -55,7 +63,9 @@ object M3uParser {
                 }
                 line.startsWith("#") -> Unit
                 else -> {
-                    if (!isHttp(line) || out.size >= MAX_CHANNELS) {
+                    val app = appOf(line, info["tvg-app"])
+                    val usable = if (app == null) isHttp(line) else isPackage(app) && isAppLink(line)
+                    if (!usable || out.size >= MAX_CHANNELS) {
                         skipped++
                     } else {
                         val name = title?.takeIf { it.isNotEmpty() } ?: info["tvg-name"]?.takeIf { it.isNotBlank() } ?: nameFromUrl(line)
@@ -71,6 +81,7 @@ object M3uParser {
                             url = line,
                             userAgent = ua ?: info["http-user-agent"],
                             referrer = ref ?: info["http-referrer"],
+                            app = app,
                         )
                     }
                     info = emptyMap(); title = null; group = null; ua = null; ref = null
@@ -83,6 +94,24 @@ object M3uParser {
     fun isHttp(s: String): Boolean {
         val l = s.lowercase()
         return (l.startsWith("http://") || l.startsWith("https://")) && s.length > 8 && s.none { it == ' ' || it.code < 0x20 }
+    }
+
+    /** The app that opens an entry: its tvg-app, else the package of an app:// address. Null for a stream. */
+    internal fun appOf(url: String, tvgApp: String?): String? =
+        tvgApp?.trim()?.takeIf { it.isNotEmpty() }
+            ?: url.takeIf { it.startsWith(APP_HOME, ignoreCase = true) }?.substring(APP_HOME.length)?.trimEnd('/')
+
+    fun isPackage(s: String) = PACKAGE.matches(s)
+
+    /**
+     * An address an app entry may hold. It goes to that one app only, so the app's own scheme
+     * (vtmgo://…) is as good as https. File and content addresses are refused: Android will not
+     * hand them to another app.
+     */
+    fun isAppLink(s: String): Boolean {
+        val scheme = s.substringBefore(':', "").lowercase()
+        return SCHEME.matches(scheme) && scheme != "file" && scheme != "content" &&
+            s.length > scheme.length + 1 && s.none { it == ' ' || it.code < 0x20 }
     }
 
     /** The comma that starts the title: the first one outside a quoted attribute value. */

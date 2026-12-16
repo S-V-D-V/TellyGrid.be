@@ -92,4 +92,46 @@ class M3uParserTest {
         val a = parse("#EXTM3U\n#EXTINF:-1 TVG-ID=\"x\" tvg-id=\"y\",N\nhttp://h/n\n").channels[0]
         assertEquals("x", a.tvgId)
     }
+
+    @Test fun tvgAppMakesAnAppChannelThatKeepsItsLink() {
+        val r = parse("#EXTM3U\n#EXTINF:-1 tvg-id=\"VRT1.be\" tvg-chno=\"2\" tvg-app=\"be.vrt.vrtnu\",VRT 1\nhttps://www.vrt.be/vrtmax/livestream/video/vrt1/\n")
+        val vrt1 = r.channels.single()
+        assertEquals("be.vrt.vrtnu", vrt1.app)
+        assertEquals("https://www.vrt.be/vrtmax/livestream/video/vrt1/", vrt1.url)
+        assertEquals("VRT 1", vrt1.name)
+        assertEquals("VRT1.be", vrt1.tvgId)
+        assertEquals(0, r.skipped)
+    }
+
+    @Test fun appAddressOpensTheAppItNames() {
+        val vtm = parse("#EXTM3U\n#EXTINF:-1 tvg-id=\"VTM.be\",VTM\napp://be.vmma.vtm.zenderapp\n").channels.single()
+        assertEquals("be.vmma.vtm.zenderapp", vtm.app)
+        assertEquals("app://be.vmma.vtm.zenderapp", vtm.url)
+        val named = parse("#EXTM3U\n#EXTINF:-1 tvg-app=\"be.vmma.vtm.zenderapp\",VTM\napp://be.vmma.vtm.zenderapp\n").channels.single()
+        assertEquals("be.vmma.vtm.zenderapp", named.app)
+    }
+
+    @Test fun appEntryMayUseTheAppsOwnScheme() {
+        val vtm = parse("#EXTM3U\n#EXTINF:-1 tvg-app=\"be.vmma.vtm.zenderapp\",VTM\nvtmgo://live/vtm\n").channels.single()
+        assertEquals("vtmgo://live/vtm", vtm.url)
+        assertEquals("be.vmma.vtm.zenderapp", vtm.app)
+    }
+
+    @Test fun unusableAppEntriesAreSkippedAndCounted() {
+        val r = parse(
+            "#EXTM3U\n" +
+                "#EXTINF:-1 tvg-app=\"not a package\",A\nhttps://h/a\n" +
+                "#EXTINF:-1 tvg-app=\"be.example.app\",B\nfile:///sdcard/b.mp4\n" +
+                "#EXTINF:-1,C\napp://\n" +
+                // Without tvg-app an entry is a stream, and the player only plays http and https.
+                "#EXTINF:-1,D\nvtmgo://live/vtm\n" +
+                "#EXTINF:-1,E\nhttp://h/e\n"
+        )
+        assertEquals(listOf("E"), r.channels.map { it.name })
+        assertEquals(4, r.skipped)
+    }
+
+    @Test fun streamsHaveNoApp() {
+        assertTrue(fixture().channels.all { it.app == null })
+    }
 }

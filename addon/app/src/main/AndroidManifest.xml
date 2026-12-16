@@ -10,9 +10,14 @@
 
     <!--
       Package visibility without QUERY_ALL_PACKAGES: the live-TV apps the app knows by name
-      (keep in sync with Apps.KNOWN), and any app with a TV launcher entry for "Show every TV app".
+      (keep in sync with Apps.KNOWN), any app with a TV launcher entry for "Show every TV app",
+      and apps that open https links, which app channels hand their links to.
     -->
     <queries>
+        <package android:name="be.vrt.vrtnu" />
+        <package android:name="be.vmma.vtm.zenderapp" />
+        <package android:name="be.goplay.app.tv" />
+        <package android:name="be.goplay.app" />
         <package android:name="tv.pluto.android" />
         <package android:name="com.tubitv" />
         <package android:name="com.plexapp.android" />
@@ -28,6 +33,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

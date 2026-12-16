@@ -14,6 +14,11 @@ import be.svdv.tvgids.model.AppShortcut
 object Apps {
     /** Package to display name. Order is the order shown. Keep in sync with <queries> in the manifest. */
     val KNOWN = linkedMapOf(
+        "be.vrt.vrtnu" to "VRT MAX",
+        "be.vmma.vtm.zenderapp" to "VTM GO",
+        "be.goplay.app.tv" to "Play",
+        // Play's phone app: no TV launcher entry; play.tv's app links name it.
+        "be.goplay.app" to "Play (gsm-app)",
         "tv.pluto.android" to "Pluto TV",
         "com.tubitv" to "Tubi",
         "com.plexapp.android" to "Plex",

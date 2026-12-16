@@ -27,8 +27,9 @@ object ChannelMerger {
                 if (n == 1) base else "$base#$n"
             }
             val b = byKey.getOrPut(key) { Builder(key, r) }
-            val s = StreamRef(r.url, r.userAgent, r.referrer, r.sourceName)
-            if (b.streams.none { it.url == s.url }) b.streams += s
+            val s = StreamRef(r.url, r.userAgent, r.referrer, r.sourceName, r.app)
+            // Two apps can be given the same link; each stays, as a fallback for the other.
+            if (b.streams.none { it.url == s.url && it.app == s.app }) b.streams += s
             if (b.logo == null) b.logo = r.logo
             if (b.number == null) b.number = r.number
             if (b.group == null) b.group = r.group
