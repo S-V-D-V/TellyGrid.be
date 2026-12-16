@@ -54,6 +54,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/tellygrid-pages"
           cp pages/index.html "$RUNNER_TEMP/tellygrid-pages/index.html"
+          # Channel list for the CleanYourTV add-on, next to the guide it names.
+          cp addon/lineup/flanders.m3u "$RUNNER_TEMP/tellygrid-pages/flanders.m3u"
           python3 scripts/filter-guide.py \
             epg/flanders.channels.xml \
             "$RUNNER_TEMP/open-epg/belgium.xml.gz" \
