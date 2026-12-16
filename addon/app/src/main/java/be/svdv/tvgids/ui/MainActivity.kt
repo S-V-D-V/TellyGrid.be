@@ -86,13 +86,15 @@ class MainActivity : Activity() {
             }
         }
 
-        val start = intent.getStringExtra(EXTRA_PAGE)?.let { runCatching { Page.valueOf(it) }.getOrNull() } ?: Page.HOME
+        // The guide is what this app is for, so it opens there; CleanYourTV's card starts it with no extras.
+        val start = intent.getStringExtra(EXTRA_PAGE)?.let { runCatching { Page.valueOf(it) }.getOrNull() } ?: Page.GUIDE
         navItems.getValue(start).requestFocus()
         show(start)
 
+        // The Flemish channel list is a source from the first launch on, so refresh before setup too.
+        repo.refreshIfStale()
         if (!repo.prefs.onboarded) startActivity(Intent(this, OnboardingActivity::class.java))
         else {
-            repo.refreshIfStale()
             // savedInstanceState == null: a fresh launch, not Android rebuilding the window, so
             // coming back from the player with Back leaves you on the hub instead of looping.
             // An explicit page (EXTRA_PAGE) means the caller asked for that screen, so opening the

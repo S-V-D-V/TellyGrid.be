@@ -10,23 +10,29 @@ import be.svdv.tvgids.TvHubApp
 import be.svdv.tvgids.model.SourceType
 import be.svdv.tvgids.ui.Ui.dp
 
-/** First launch: pick any sources to add now, or skip. Every step is optional and can be done later in Sources. */
+/**
+ * First launch. The Flemish channels are already a source, so this page says so and goes on to the
+ * guide; adding other sources stays possible here and later under Bronnen.
+ */
 class OnboardingActivity : Activity() {
     private val repo get() = (application as TvHubApp).repo
     private val buttons = LinkedHashMap<SourceType, TextView>()
     private val labels = linkedMapOf(
-        SourceType.M3U to "Add an M3U playlist",
-        SourceType.XMLTV to "Add an XMLTV guide",
-        SourceType.DISPATCHARR to "Connect Dispatcharr",
-        SourceType.HDHOMERUN to "Find an HDHomeRun tuner",
-        SourceType.APPS to "Choose streaming apps",
+        SourceType.M3U to "Een M3U-afspeellijst toevoegen",
+        SourceType.XMLTV to "Een XMLTV-gids toevoegen",
+        SourceType.DISPATCHARR to "Dispatcharr koppelen",
+        SourceType.HDHOMERUN to "Een HDHomeRun-tuner zoeken",
+        SourceType.APPS to "Streaming-apps kiezen",
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val col = Ui.vertical(this, 16).apply { setPadding(dp(96), dp(56), dp(96), dp(40)) }
-        col.addView(Ui.text(this, "Welcome to " + getString(R.string.app_name), 34f, bold = true))
-        col.addView(Ui.text(this, "One guide for your live TV. Add the sources you have; each one is optional, and you can add or change them later under Sources. Only use playlists and services you are allowed to watch.", 18f, Ui.DIM, lines = 0))
+        col.addView(Ui.text(this, "Welkom bij de " + getString(R.string.app_name), 34f, bold = true))
+        col.addView(Ui.text(this, "De 13 Vlaamse zenders staan klaar. OK op een zender opent VRT MAX, VTM GO of Play; die apps moeten dus op deze tv staan.", 18f, Ui.DIM, lines = 0))
+        val done = Ui.button(this, "Naar de gids") { finishSetup() }
+        col.addView(done, Ui.lp(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(12) })
+        col.addView(Ui.text(this, "Andere bronnen zijn niet nodig. Je kunt ze hier of later onder Bronnen toevoegen. Gebruik alleen afspeellijsten en diensten waar je recht op hebt.", 16f, Ui.DIM, lines = 0).apply { setPadding(0, dp(24), 0, 0) })
         val list = Ui.vertical(this, 10)
         labels.forEach { (t, l) ->
             val b = Ui.button(this, l) { startActivityForResult(SourceEditorActivity.intent(this, t, 0), 1) }
@@ -35,10 +41,8 @@ class OnboardingActivity : Activity() {
             list.addView(b, Ui.lp(dp(520), Ui.WRAP))
         }
         col.addView(list)
-        val done = Ui.button(this, "Skip for now") { finishSetup() }
-        col.addView(done, Ui.lp(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(12) })
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
-        buttons.values.first().requestFocus()
+        done.requestFocus()
         doneButton = done
     }
 
@@ -50,7 +54,6 @@ class OnboardingActivity : Activity() {
         if (resultCode != RESULT_OK) return
         val t = data?.getStringExtra(SourceEditorActivity.EXTRA_TYPE)?.let { SourceType.valueOf(it) } ?: return
         buttons[t]?.let { it.text = "✓  " + labels[t]; it.setTextColor(Ui.OK) }
-        doneButton?.text = "Done"
         doneButton?.requestFocus()
     }
 

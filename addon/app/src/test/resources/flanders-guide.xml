@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<tv generator-info-name="flanders-guide fixture, cut from open-epg by tools/make_guide_fixture.py">
+  <channel id="CANVAS.be">
+    <display-name>VRT Canvas</display-name>
+  </channel>
+  <channel id="Ketnet.be">
+    <display-name>Ketnet</display-name>
+  </channel>
+  <channel id="Play.be">
+    <display-name>Play</display-name>
+  </channel>
+  <channel id="PlayActie.be">
+    <display-name>Play Actie</display-name>
+  </channel>
+  <channel id="PlayCrime.be">
+    <display-name>Play Crime</display-name>
+  </channel>
+  <channel id="PlayFictie.be">
+    <display-name>Play Fictie</display-name>
+  </channel>
+  <channel id="PlayReality.be">
+    <display-name>Play Reality</display-name>
+  </channel>
+  <channel id="VRT1.be">
+    <display-name>VRT 1</display-name>
+  </channel>
+  <channel id="VTM.be">
+    <display-name>VTM</display-name>
+  </channel>
+  <channel id="VTM2.be">
+    <display-name>VTM 2</display-name>
+  </channel>
+  <channel id="VTM3.be">
+    <display-name>VTM 3</display-name>
+  </channel>
+  <channel id="VTM4.be">
+    <display-name>VTM 4</display-name>
+  </channel>
+  <channel id="VTMGold.be">
+    <display-name>VTM Gold</display-name>
+  </channel>
+  <programme start="20261214234500 +0000" stop="20261215050000 +0000" channel="CANVAS.be">
+    <title>Nachtlus</title>
+  </programme>
+  <programme start="20261215050000 +0000" stop="20261215080000 +0000" channel="CANVAS.be">
+    <title>Radio 2: Goeiemorgen morgen</title>
+  </programme>
+  <programme start="20261214200000 +0000" stop="20261215040000 +0000" channel="Ketnet.be">
+    <title>Geen uitzending</title>
+  </programme>
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="Ketnet.be">
+    <title>Geen uitzending</title>
+  </programme>
+  <programme start="20261214234500 +0000" stop="20261215005500 +0000" channel="Play.be">
+    <title>De Tafel van Gert</title>
+  </programme>
+  <programme start="20261215005500 +0000" stop="20261215020000 +0000" channel="Play.be">
+    <title>De Tafel van Gert</title>
+  </programme>
+  <programme start="20261214234500 +0000" stop="20261215005000 +0000" channel="PlayActie.be">
+    <title>Hawaii Five-0</title>
+  </programme>
+  <programme start="20261215005000 +0000" stop="20261215014000 +0000" channel="PlayActie.be">
+    <title>The Blacklist</title>
+  </programme>
+  <programme start="20261214232500 +0000" stop="20261215001500 +0000" channel="PlayCrime.be">
+    <title>NCIS: Hawaii</title>
+  </programme>
+  <programme start="20261215001500 +0000" stop="20261215011000 +0000" channel="PlayCrime.be">
+    <title>Death and Other Details</title>
+  </programme>
+  <programme start="20261214233500 +0000" stop="20261215001000 +0000" channel="PlayFictie.be">
+    <title>Modern Family</title>
+  </programme>
+  <programme start="20261215001000 +0000" stop="20261215010500 +0000" channel="PlayFictie.be">
+    <title>NCIS: Hawaii</title>
+  </programme>
+  <programme start="20261214225500 +0000" stop="20261215002500 +0000" channel="PlayReality.be">
+    <title>The Christmas Cookbook</title>
+  </programme>
+  <programme start="20261215002500 +0000" stop="20261215020000 +0000" channel="PlayReality.be">
+    <title>Bockies Haardvuur</title>
+  </programme>
+  <programme start="20261214234500 +0000" stop="20261215050000 +0000" channel="VRT1.be">
+    <title>Journaallus</title>
+  </programme>
+  <programme start="20261215050000 +0000" stop="20261215050500 +0000" channel="VRT1.be">
+    <title>Mr. Magoo</title>
+  </programme>
+  <programme start="20261214224500 +0000" stop="20261215011000 +0000" channel="VTM.be">
+    <title>Dancing with the Stars</title>
+  </programme>
+  <programme start="20261215011000 +0000" stop="20261215021500 +0000" channel="VTM.be">
+    <title>Gooische Vrouwen</title>
+  </programme>
+  <programme start="20261214235000 +0000" stop="20261215004500 +0000" channel="VTM2.be">
+    <title>Kitchen Nightmares</title>
+  </programme>
+  <programme start="20261215004500 +0000" stop="20261215093000 +0000" channel="VTM2.be">
+    <title>Geen uitzending</title>
+  </programme>
+  <programme start="20261214222500 +0000" stop="20261215002000 +0000" channel="VTM3.be">
+    <title>Prisoner's Daughter</title>
+  </programme>
+  <programme start="20261215002000 +0000" stop="20261215011500 +0000" channel="VTM3.be">
+    <title>S.W.A.T.</title>
+  </programme>
+  <programme start="20261214235500 +0000" stop="20261215005000 +0000" channel="VTM4.be">
+    <title>All New Traffic Cops</title>
+  </programme>
+  <programme start="20261215005000 +0000" stop="20261215060000 +0000" channel="VTM4.be">
+    <title>Geen uitzending</title>
+  </programme>
+  <programme start="20261214234500 +0000" stop="20261215001500 +0000" channel="VTMGold.be">
+    <title>Drie mannen onder een dak</title>
+  </programme>
+  <programme start="20261215001500 +0000" stop="20261215050000 +0000" channel="VTMGold.be">
+    <title>Geen uitzending</title>
+  </programme>
+</tv>

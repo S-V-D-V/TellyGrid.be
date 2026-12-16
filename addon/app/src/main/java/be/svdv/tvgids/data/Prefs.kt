@@ -10,6 +10,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("onboarded", false)
         set(v) = p.edit().putBoolean("onboarded", v).apply()
 
+    /** The Flemish channel list was added as a source. It is added once, so removing it sticks. */
+    var defaultSourceAdded: Boolean
+        get() = p.getBoolean("default_source_added", false)
+        set(v) = p.edit().putBoolean("default_source_added", v).apply()
+
     var mergeDuplicates: Boolean
         get() = p.getBoolean("merge", true)
         set(v) = p.edit().putBoolean("merge", v).apply()

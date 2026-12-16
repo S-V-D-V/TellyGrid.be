@@ -67,10 +67,10 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-// CI logs show why a unit test failed, not only which one.
+// CI logs name every test that ran, and show why one failed.
 tasks.withType<Test>().configureEach {
     testLogging {
-        events("failed")
+        events("passed", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }

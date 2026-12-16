@@ -9,6 +9,7 @@ import be.svdv.tvgids.model.SourceConfig
 import be.svdv.tvgids.model.SourceStatus
 import be.svdv.tvgids.model.SourceType
 import be.svdv.tvgids.parse.ChannelMerger
+import be.svdv.tvgids.parse.M3uParser
 import be.svdv.tvgids.parse.XmltvParser
 import be.svdv.tvgids.source.Apps
 import be.svdv.tvgids.source.Providers
@@ -52,7 +53,26 @@ class Repository(private val context: Context) {
     fun channel(key: String): Channel? = _channels.value.firstOrNull { it.key == key }
 
     /** Reads what the last refresh stored. Cheap enough to call after every settings change. */
-    fun load(): Job = scope.launch { reload() }
+    fun load(): Job = scope.launch { addDefaultSource(); reload() }
+
+    /**
+     * First run: the Flemish channel list becomes an M3U source, so the guide works without setup.
+     * Its channels come from the copy bundled in the app until a refresh reads the published list,
+     * so they show even when that address cannot be reached. Whichever of load and refresh runs
+     * first adds it; a run cut short is completed by the next. Removing the source sticks.
+     */
+    @Synchronized
+    private fun addDefaultSource() {
+        if (prefs.defaultSourceAdded) return
+        val id = db.sources().firstOrNull { it.first.url == LINEUP_URL }?.first?.id
+            ?: db.saveSource(SourceConfig(type = SourceType.M3U, name = LINEUP_NAME, url = LINEUP_URL))
+        if (db.streams(listOf(id), emptyMap()).isEmpty()) {
+            val r = context.assets.open(LINEUP_ASSET).bufferedReader().use { M3uParser.parse(it, id, LINEUP_NAME) }
+            db.setEpgUrls(id, r.epgUrls)
+            db.replaceStreams(id, r.channels)
+        }
+        prefs.defaultSourceAdded = true
+    }
 
     private fun reload() {
         val all = db.sources()
@@ -75,6 +95,7 @@ class Repository(private val context: Context) {
     }
 
     private fun runRefresh() {
+        addDefaultSource()
         val sources = db.sources().map { it.first }.filter { it.enabled }
         var errors = 0
         val epgUrls = LinkedHashSet<String>()
@@ -205,4 +226,11 @@ class Repository(private val context: Context) {
     fun setMerge(on: Boolean) { prefs.mergeDuplicates = on; load() }
 
     private class KeepOldGuide : RuntimeException()
+
+    private companion object {
+        /** Published next to the guide (lineup/flanders.m3u); the app bundles the same file. */
+        const val LINEUP_URL = "https://s-v-d-v.github.io/TellyGrid.be/flanders.m3u"
+        const val LINEUP_ASSET = "flanders.m3u"
+        const val LINEUP_NAME = "Vlaamse zenders"
+    }
 }

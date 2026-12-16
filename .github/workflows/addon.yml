@@ -59,6 +59,9 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           fi
 
+      - name: Check the channel list matches its table
+        run: python3 lineup/make_m3u.py --check
+
       - name: Test and build
         run: ./gradlew test assembleDebug
 
