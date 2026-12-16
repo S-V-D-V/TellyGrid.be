@@ -1,0 +1,197 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Two programmes per channel around 2026-12-16 19:00 UTC, cut unchanged from
+     open-epg.com belgium.xml of 2026-12-16 after scripts/filter-guide.py. -->
+<tv generator-info-name="Open-EPG Visual Processor v1.0" generator-info-url="https://www.open-epg.com">
+  <channel id="CANVAS.be">
+    <display-name>VRT Canvas</display-name>
+    <icon src="https://images.open-epg.com/246.png" />
+  </channel>
+  <channel id="Ketnet.be">
+    <display-name>Ketnet</display-name>
+    <icon src="https://images.open-epg.com/110.png" />
+  </channel>
+  <channel id="Play.be">
+    <display-name>Play</display-name>
+    <icon src="https://images.open-epg.com/173.png" />
+  </channel>
+  <channel id="PlayActie.be">
+    <display-name>Play Actie</display-name>
+    <icon src="https://images.open-epg.com/170.png" />
+  </channel>
+  <channel id="PlayCrime.be">
+    <display-name>Play Crime</display-name>
+    <icon src="https://images.open-epg.com/172.png" />
+  </channel>
+  <channel id="PlayFictie.be">
+    <display-name>Play Fictie</display-name>
+    <icon src="https://images.open-epg.com/174.png" />
+  </channel>
+  <channel id="PlayReality.be">
+    <display-name>Play Reality</display-name>
+    <icon src="https://images.open-epg.com/171.png" />
+  </channel>
+  <channel id="VRT1.be">
+    <display-name>VRT 1</display-name>
+    <icon src="https://images.open-epg.com/245.png" />
+  </channel>
+  <channel id="VTM.be">
+    <display-name>VTM</display-name>
+    <icon src="https://images.open-epg.com/252.png" />
+  </channel>
+  <channel id="VTM2.be">
+    <display-name>VTM 2</display-name>
+    <icon src="https://images.open-epg.com/248.png" />
+  </channel>
+  <channel id="VTM3.be">
+    <display-name>VTM 3</display-name>
+    <icon src="https://images.open-epg.com/249.png" />
+  </channel>
+  <channel id="VTM4.be">
+    <display-name>VTM 4</display-name>
+    <icon src="https://images.open-epg.com/250.png" />
+  </channel>
+  <channel id="VTMGold.be">
+    <display-name>VTM Gold</display-name>
+    <icon src="https://images.open-epg.com/x36.png" />
+  </channel>
+  <programme start="20261216190000 +0000" stop="20261216193000 +0000" channel="CANVAS.be">
+    <title>VRT NWS Terzake</title>
+    <sub-title>Episode 231</sub-title>
+    <desc>De actualiteit aan de hand van kritische en verhelderende interviews. Achtergrond en duiding bij het nieuws van de dag.</desc>
+    <episode-num system="xmltv_ns">102025.230.</episode-num>
+  </programme>
+  <programme start="20261216193000 +0000" stop="20261216193500 +0000" channel="CANVAS.be">
+    <title>Het weer</title>
+    <desc>Dagelijks programma waarin de weersvoorspelling wordt gepresenteerd.</desc>
+    <episode-num system="xmltv_ns">31669999.587413448.</episode-num>
+  </programme>
+  <programme start="20261216190000 +0000" stop="20261216195000 +0000" channel="Ketnet.be">
+    <title>Geen uitzending</title>
+    <desc>Geen uitzending.</desc>
+  </programme>
+  <programme start="20261216195000 +0000" stop="20261216215000 +0000" channel="Ketnet.be">
+    <title>Sporza: UEFA Champions League Vrouwen</title>
+    <sub-title>OH Leuven - Chelsea</sub-title>
+    <desc>Verslag van de wedstrijd OH Leuven - Chelsea, gespeeld in de competitiefase van de UEFA Women's Champions League.</desc>
+    <episode-num system="xmltv_ns">86749999.2026121634.</episode-num>
+  </programme>
+  <programme start="20261216190000 +0000" stop="20261216201500 +0000" channel="Play.be">
+    <title>De Tafel van Gert</title>
+    <sub-title>Episode 67</sub-title>
+    <desc>Samen met een karrenvracht aan Tafelgasten en Tafelspringers werpt Gert Verhulst een kritische, scherpe, interessante en soms ook grappige blik op de actualiteit van de dag.</desc>
+    <episode-num system="xmltv_ns">8.66.</episode-num>
+  </programme>
+  <programme start="20261216201500 +0000" stop="20261216213000 +0000" channel="Play.be">
+    <title>De Slimste Mens Ter Wereld</title>
+    <sub-title>Episode 43</sub-title>
+    <desc>Instapper: Kevin Janssens. Juryleden: Philippe Geubels en Alex Agnew.</desc>
+    <episode-num system="xmltv_ns">23.42.</episode-num>
+  </programme>
+  <programme start="20261216183500 +0000" stop="20261216193500 +0000" channel="PlayActie.be">
+    <title>See No Evil</title>
+    <sub-title>The Other Man</sub-title>
+    <desc>In 2014 wordt een Chinese studente dood teruggevonden in een universiteitsstad in Iowa. Camerabeelden wijzen op een geplande moord. De politie start een internationaal onderzoek om de dader op te sporen.</desc>
+    <episode-num system="xmltv_ns">9.9.</episode-num>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216215000 +0000" channel="PlayActie.be">
+    <title>The Many Saints of Newark</title>
+    <desc>De jonge Anthony Soprano groeit op in een tumultueuze tijd in Newark. De machtige DiMeo-misdaadfamilie krijgt concurrentie van andere gangsters en dreigt de grip te verliezen op een stad die gebukt gaat onder rassenrellen.</desc>
+  </programme>
+  <programme start="20261216183500 +0000" stop="20261216193000 +0000" channel="PlayCrime.be">
+    <title>Snapped</title>
+    <sub-title>Becky Machetti</sub-title>
+    <desc>Nadat een pasgetrouwd stel uit een klein stadje neergeschoten naast hun auto wordt aangetroffen, starten detectives uit Georgia een onderzoek in verschillende staten en ontdekken ze hoe ver een crimineel trio gaat om zichzelf te bewijzen.</desc>
+    <episode-num system="xmltv_ns">28.17.</episode-num>
+  </programme>
+  <programme start="20261216193000 +0000" stop="20261216203000 +0000" channel="PlayCrime.be">
+    <title>Buried in the Backyard</title>
+    <sub-title>The Bones on Party Hill</sub-title>
+    <desc>Een klein stadje staat op zijn kop wanneer een populaire gastvrouw van een lokaal café verdwijnt. Buren in de hechte gemeenschap kijken elkaar argwanend aan, niet wetende dat de antwoorden mogelijk onder de glooiende Nebraska Sandhills liggen.</desc>
+    <episode-num system="xmltv_ns">3.1.</episode-num>
+  </programme>
+  <programme start="20261216184500 +0000" stop="20261216193500 +0000" channel="PlayFictie.be">
+    <title>NCIS: Hawaii</title>
+    <sub-title>Bread Crumbs</sub-title>
+    <desc>Tijdens een helikoptervlucht ondervraagt Tennant een verdachte die volgens haar verantwoordelijk is voor de verdwijning van een NCIS-agent. Maar wanneer de helikopter neerstort, moet ze zichzelf en de andere passagiers zien te redden.</desc>
+    <episode-num system="xmltv_ns">1.17.</episode-num>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216214000 +0000" channel="PlayFictie.be">
+    <title>Merv</title>
+    <desc>Nadat Anna en Russ uit elkaar gaan, verliest hun hond Merv zijn levenslust. Ze moeten noodgedwongen samenwerken als ongemakkelijke co-ouders. Door het gebroken hart van hun hond te helen, kunnen ze ook hun eigen vonk terugvinden.</desc>
+  </programme>
+  <programme start="20261216175000 +0000" stop="20261216193500 +0000" channel="PlayReality.be">
+    <title>Designing Christmas With You</title>
+    <desc>Interieurontwerper Colbie Clark is gevraagd om het historische Chapman House te versieren voor het kerstbal, en wil zich zo bewijzen aan haar baas. Ze moet nauw samenwerken met Ben, de knappe manager van het landgoed.</desc>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216211500 +0000" channel="PlayReality.be">
+    <title>Merry Little Mystery</title>
+    <desc>Natasha treedt in de voetsporen van haar opa als de geheime kerstman van de stad en bezorgt cadeautjes aan buren. Wanneer een journalist de identiteit van de gulle schenker wil ontrafelen, doet Natasha er alles aan om het geheim te bewaren.</desc>
+  </programme>
+  <programme start="20261216185000 +0000" stop="20261216192400 +0000" channel="VRT1.be">
+    <title>Switch BV's</title>
+    <sub-title>Episode 3</sub-title>
+    <desc>Tijdens de feestdagen wordt SWITCH opnieuw een feestquiz! Fien Germijns ontvangt telkens vijf bekende Vlamingen die de strijd met elkaar aangaan voor het goede doel. Deze week: Sabine Hagedoren, Jolien Roets, Thomas Vanderveken, Mohsin Abbas en Bert De Kock.</desc>
+    <episode-num system="xmltv_ns">18.2.</episode-num>
+  </programme>
+  <programme start="20261216192400 +0000" stop="20261216192800 +0000" channel="VRT1.be">
+    <title>Joker+ en Lotto</title>
+    <sub-title>Episode 103</sub-title>
+    <desc>Trekkingen van de Joker+ en de Lotto.</desc>
+    <episode-num system="xmltv_ns">102025.102.</episode-num>
+  </programme>
+  <programme start="20261216185500 +0000" stop="20261216190500 +0000" channel="VTM.be">
+    <title>Het Weer</title>
+    <desc>Blik op het weer in Vlaanderen en daarbuiten.</desc>
+    <episode-num system="xmltv_ns">91569999.589467377.</episode-num>
+  </programme>
+  <programme start="20261216190500 +0000" stop="20261216194000 +0000" channel="VTM.be">
+    <title>Familie</title>
+    <sub-title>Episode 83</sub-title>
+    <desc>Dunya wil Jelle zien. Jan kan hem overtuigen om de date in de Jan &amp; Alleman te laten doorgaan. Jamila houdt een oogje in het zeil. Lars wil Véronique troosten, maar zijn woorden hebben geen effect.</desc>
+    <episode-num system="xmltv_ns">35.82.</episode-num>
+  </programme>
+  <programme start="20261216190000 +0000" stop="20261216225500 +0000" channel="VTM2.be">
+    <title>WK Darts 2027</title>
+    <sub-title>Ronde 1</sub-title>
+    <desc>Vanavond staan er in Londen vier wedstrijden uit de eerste ronde (best of 5 sets) op het programma: Karel Sedláček - David Munyua, Raymond van Barneveld - Gemma Hayter, Luke Humphries - Owen Bates en Niko Springer - Tom Bissell.</desc>
+    <episode-num system="xmltv_ns">58609999.2026121622.</episode-num>
+  </programme>
+  <programme start="20261216225500 +0000" stop="20261216235500 +0000" channel="VTM2.be">
+    <title>Motorway Cops USA</title>
+    <sub-title>Episode 2</sub-title>
+    <desc>Patrouilleagent Malek Badeer houdt een auto tegen die duidelijk niet door een professional werd hersteld. Een routinecontrole van agent Matt Rugel leidt tot de arrestatie van een gezochte man.</desc>
+    <episode-num system="xmltv_ns">0.1.</episode-num>
+  </programme>
+  <programme start="20261216184500 +0000" stop="20261216193500 +0000" channel="VTM3.be">
+    <title>S.W.A.T.</title>
+    <sub-title>Miracle</sub-title>
+    <desc>Een drugskartel is uit op wraak, dit betekent dat Hondo en het team door moeten werken tijdens de kerstvakantie. Tegelijkertijd heeft Jessica ideeën over hoe ze het team kunnen verbeteren.</desc>
+    <episode-num system="xmltv_ns">0.7.</episode-num>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216214500 +0000" channel="VTM3.be">
+    <title>Truth</title>
+    <desc>Mary Mapes werkt nauw samen met Dan Rather. Ze doet een ontdekking tijdens de verkiezingen van 2004 waarvan ze denkt dat het het grootste verhaal van het jaar is. Al gauw blijkt echter dat niets is wat het lijkt.</desc>
+  </programme>
+  <programme start="20261216184000 +0000" stop="20261216193500 +0000" channel="VTM4.be">
+    <title>All New Traffic Cops</title>
+    <sub-title>Episode 7</sub-title>
+    <desc>Een tiener die de auto van zijn opa gestolen heeft, dwingt de politie tot een bizarre en gevaarlijke achtervolging op de A1, die voor de jonge bestuurder eindigt met een rit naar het ziekenhuis.</desc>
+    <episode-num system="xmltv_ns">11.6.</episode-num>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216213000 +0000" channel="VTM4.be">
+    <title>Kickboxer</title>
+    <desc>Eric Sloane is een Amerikaanse kickboksprof en in zijn zoektocht naar glorie wordt hij geholpen door zijn broer Kurt. Maar wanneer de twee naar Thailand gaan om het op te nemen tegen de legendarische Tong Po, slaat de tegenstander Eric hardhandig neer en laat hem verlamd achter. Kurt zweert wraak en spoort meester Xian Chow op om zelf de sport te leren. Ondertussen raakt hij ook verstrikt in criminele intriges waarbij de crimineel Freddy Li betrokken is.</desc>
+  </programme>
+  <programme start="20261216185500 +0000" stop="20261216193500 +0000" channel="VTMGold.be">
+    <title>Are You Being Served?</title>
+    <sub-title>Diamonds Are a Man's Best Friend</sub-title>
+    <desc>Een rijke klant verliest een diamant in de winkel, waarvoor een beloning wordt uitgeloofd. Maar wie van het personeel zal hem vinden?</desc>
+    <episode-num system="xmltv_ns">0.5.</episode-num>
+  </programme>
+  <programme start="20261216193500 +0000" stop="20261216200500 +0000" channel="VTMGold.be">
+    <title>Pa heeft een lief</title>
+    <sub-title>Overtuig Francis!</sub-title>
+    <desc>Jean-Paul, Francis en Fernand organiseren een fietstochtje met pa. Maar dat doen ze niet zomaar. Ze hopen dat als ze meer met Victor optrekken hij uiteindelijk zijn vriend Emiel zal verlaten.</desc>
+    <episode-num system="xmltv_ns">1.2.</episode-num>
+  </programme>
+</tv>

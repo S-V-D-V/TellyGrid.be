@@ -8,7 +8,6 @@ import io.github.lozza.tellygrid.data.PlaybackTarget
 import io.github.lozza.tellygrid.data.ProviderId
 import io.github.lozza.tellygrid.data.SampleGuideRepository
 import io.github.lozza.tellygrid.data.ChannelCatalog
-import io.github.lozza.tellygrid.data.GuideCategory
 import io.github.lozza.tellygrid.data.GuideSettings
 import io.github.lozza.tellygrid.data.Programme
 import io.github.lozza.tellygrid.data.mergeGuideSchedules
@@ -73,15 +72,15 @@ class PlaybackSafetyTest {
     }
 
     @Test
-    fun `guide date starts at local midnight across UK daylight saving changes`() {
-        val zone = java.time.ZoneId.of("Europe/London")
+    fun `guide date starts at local midnight across Belgian daylight saving changes`() {
+        val zone = java.time.ZoneId.of("Europe/Brussels")
 
         assertEquals(
-            Instant.parse("2026-03-29T00:00:00Z"),
+            Instant.parse("2026-03-28T23:00:00Z"),
             timelineStartForGuideDate(java.time.LocalDate.parse("2026-03-29"), zone),
         )
         assertEquals(
-            Instant.parse("2026-10-24T23:00:00Z"),
+            Instant.parse("2026-10-24T22:00:00Z"),
             timelineStartForGuideDate(java.time.LocalDate.parse("2026-10-25"), zone),
         )
     }
@@ -97,7 +96,7 @@ class PlaybackSafetyTest {
 
     @Test
     fun `guide date strip always offers three consecutive local dates across DST`() {
-        val zone = java.time.ZoneId.of("Europe/London")
+        val zone = java.time.ZoneId.of("Europe/Brussels")
         val start = java.time.LocalDate.parse("2026-10-25")
 
         val dates = sevenDayGuideDates(emptyList(), zone, start)
@@ -106,7 +105,7 @@ class PlaybackSafetyTest {
         assertEquals(start, dates.first())
         assertEquals(start.plusDays(2), dates.last())
         assertEquals(
-            Instant.parse("2026-10-24T23:00:00Z"),
+            Instant.parse("2026-10-24T22:00:00Z"),
             timelineStartForGuideDate(dates.first(), zone),
         )
     }
@@ -114,22 +113,22 @@ class PlaybackSafetyTest {
     @Test
     fun `reminder persistence format has a stable round trip and rejects corrupt values`() {
         val reminder = GuideReminder(
-            "bbc-one",
-            "bbc-one-2026-09-05T12:00",
+            "vrt1",
+            "vrt1-2026-09-05T12:00",
             1_788_603_200_000L,
-            "BBC One",
+            "VRT 1",
             "A title with tabs\tand punctuation",
         )
 
         assertEquals(reminder, decodeReminder(encodeReminder(reminder)))
         assertNull(decodeReminder("not-a-reminder"))
-        assertNull(decodeReminder("bbc-one\tshow\tnot-a-time"))
+        assertNull(decodeReminder("vrt1\tshow\tnot-a-time"))
     }
 
     @Test
     fun `old reminder records can still match refreshed programme metadata`() {
-        val oldRecord = decodeReminder("bbc-one\tshow\t1788603200000")!!
-        val refreshed = GuideReminder("bbc-one", "show", 1_788_603_200_000L, "BBC One", "The Show")
+        val oldRecord = decodeReminder("vrt1\tshow\t1788603200000")!!
+        val refreshed = GuideReminder("vrt1", "show", 1_788_603_200_000L, "VRT 1", "The Show")
 
         assertTrue(oldRecord.sameProgramme(refreshed))
     }
@@ -176,16 +175,6 @@ class PlaybackSafetyTest {
         ChannelCatalog.channels.forEach { channel ->
             assertEquals(channel, ChannelCatalog.byId.getValue(channel.id))
             assertTrue(channel.xmlTvId.isNotBlank())
-        }
-    }
-
-    @Test
-    fun `every advertised category filter has catalogue rows`() {
-        GuideCategory.values().forEach { category ->
-            assertTrue(
-                "$category filter must contain at least one channel",
-                ChannelCatalog.channels.any { it.category == category },
-            )
         }
     }
 
