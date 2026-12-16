@@ -17,10 +17,10 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
         clipChildren = false; clipToPadding = false
         isVerticalScrollBarEnabled = false
         val col = Ui.vertical(ctx, 18)
-        col.addView(Ui.text(ctx, "Sources", 30f, bold = true))
-        col.addView(Ui.text(ctx, "Every source is optional. Channels from playlists, Dispatcharr and tuners play here; apps open on their own.", 16f, Ui.DIM, lines = 2))
-        actions.addView(Ui.button(ctx, "Add a source") { addDialog() })
-        actions.addView(Ui.button(ctx, "Refresh all") { repo.refreshAll() })
+        col.addView(Ui.text(ctx, "Bronnen", 30f, bold = true))
+        col.addView(Ui.text(ctx, "Elke bron is een keuze. Zenders met een app openen die app; zenders uit afspeellijsten, Dispatcharr en tuners spelen hier af.", 16f, Ui.DIM, lines = 2))
+        actions.addView(Ui.button(ctx, "Bron toevoegen") { addDialog() })
+        actions.addView(Ui.button(ctx, "Alles vernieuwen") { repo.refreshAll() })
         col.addView(actions)
         col.addView(list)
         addView(col, Ui.lp())
@@ -34,7 +34,7 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
     private fun build(sources: List<Pair<SourceConfig, SourceStatus>>) {
         val hadFocus = list.findFocus() != null
         list.removeAllViews()
-        if (sources.isEmpty()) list.addView(Ui.text(ctx, "No sources yet.", 18f, Ui.DIM))
+        if (sources.isEmpty()) list.addView(Ui.text(ctx, "Nog geen bronnen.", 18f, Ui.DIM))
         sources.forEach { (s, st) ->
             val row = Ui.vertical(ctx, 4).apply {
                 isFocusable = true; isClickable = true
@@ -42,15 +42,15 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
                 setPadding(dp(20), dp(14), dp(20), dp(14))
                 setOnClickListener { actionsFor(s) }
             }
-            row.addView(Ui.text(ctx, s.name + if (!s.enabled) "  (off)" else "", 20f, if (s.enabled) Ui.TEXT else Ui.DIM, bold = true))
+            row.addView(Ui.text(ctx, s.name + if (!s.enabled) "  (uit)" else "", 20f, if (s.enabled) Ui.TEXT else Ui.DIM, bold = true))
             row.addView(Ui.text(ctx, typeLabel(s.type), 14f, Ui.DIM))
             val line = when {
-                !s.enabled -> "Turned off"
-                s.type == SourceType.APPS -> "${s.packages.size} app${if (s.packages.size == 1) "" else "s"}, opened as shortcuts"
+                !s.enabled -> "Uitgeschakeld"
+                s.type == SourceType.APPS -> "${s.packages.size} app${if (s.packages.size == 1) "" else "s"}, als snelkoppeling"
                 st.error != null -> st.error
-                st.lastRefresh == 0L -> "Not read yet"
-                s.type == SourceType.XMLTV -> "${plural(st.channelCount, "guide channel")} · read ${Ui.dayTime(ctx, st.lastRefresh)}"
-                else -> plural(st.channelCount, "channel") + (if (st.skipped > 0) " · ${plural(st.skipped, "entry", "entries")} skipped (not http/https, or encrypted)" else "") + " · read ${Ui.dayTime(ctx, st.lastRefresh)}"
+                st.lastRefresh == 0L -> "Nog niet gelezen"
+                s.type == SourceType.XMLTV -> "${plural(st.channelCount, "gidszender")} · gelezen ${Ui.dayTime(ctx, st.lastRefresh)}"
+                else -> plural(st.channelCount, "zender") + (if (st.skipped > 0) " · ${plural(st.skipped, "regel")} overgeslagen (geen http, https of app, of versleuteld)" else "") + " · gelezen ${Ui.dayTime(ctx, st.lastRefresh)}"
             }
             row.addView(Ui.text(ctx, line, 15f, if (st.error != null && s.enabled) Ui.ERROR else Ui.DIM, lines = 2))
             list.addView(row)
@@ -60,10 +60,10 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
 
     private fun actionsFor(s: SourceConfig) {
         val items = arrayOf(
-            if (s.type == SourceType.APPS) "Choose apps" else "Edit",
-            if (s.enabled) "Turn off" else "Turn on",
-            "Refresh all sources now",
-            "Remove",
+            if (s.type == SourceType.APPS) "Apps kiezen" else "Bewerken",
+            if (s.enabled) "Uitschakelen" else "Inschakelen",
+            "Alle bronnen nu vernieuwen",
+            "Verwijderen",
         )
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(s.name)
@@ -73,10 +73,10 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
                     1 -> repo.saveSource(s.copy(enabled = !s.enabled))
                     2 -> repo.refreshAll()
                     3 -> AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Remove ${s.name}?")
-                        .setMessage("Its channels leave the guide. Favourites of channels no other source has are kept in case you add it back.")
-                        .setPositiveButton("Remove") { _, _ -> repo.deleteSource(s.id) }
-                        .setNegativeButton("Cancel", null).show()
+                        .setTitle("${s.name} verwijderen?")
+                        .setMessage("De zenders ervan verdwijnen uit de gids. Favorieten van zenders die geen andere bron heeft, blijven bewaard voor als je de bron opnieuw toevoegt.")
+                        .setPositiveButton("Verwijderen") { _, _ -> repo.deleteSource(s.id) }
+                        .setNegativeButton("Annuleren", null).show()
                 }
             }.show()
     }
@@ -84,7 +84,7 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
     private fun addDialog() {
         val types = SourceType.entries
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Add a source")
+            .setTitle("Bron toevoegen")
             .setItems(types.map { typeLabel(it) }.toTypedArray()) { _, i -> SourceEditorActivity.start(ctx, types[i], 0) }
             .show()
     }
@@ -95,11 +95,11 @@ class SourcesScreen(host: MainActivity) : Screen(host) {
         fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
 
         fun typeLabel(t: SourceType) = when (t) {
-            SourceType.M3U -> "M3U playlist"
-            SourceType.XMLTV -> "XMLTV guide"
+            SourceType.M3U -> "M3U-afspeellijst"
+            SourceType.XMLTV -> "XMLTV-gids"
             SourceType.DISPATCHARR -> "Dispatcharr"
-            SourceType.HDHOMERUN -> "HDHomeRun tuner (antenna or cable)"
-            SourceType.APPS -> "Streaming apps (shortcuts)"
+            SourceType.HDHOMERUN -> "HDHomeRun-tuner (antenne of kabel)"
+            SourceType.APPS -> "Streaming-apps (snelkoppelingen)"
         }
     }
 }

@@ -34,12 +34,12 @@ class SourceEditorActivity : Activity() {
 
     private lateinit var form: LinearLayout
     private lateinit var result: android.widget.TextView
-    private val name by lazy { field("Name", "") }
+    private val name by lazy { field("Naam", "") }
     private val url by lazy { field("", "", InputType.TYPE_TEXT_VARIATION_URI) }
-    private val epg by lazy { field("Guide (XMLTV) address, optional", "", InputType.TYPE_TEXT_VARIATION_URI) }
-    private val profile by lazy { field("Output profile, optional (empty for all channels)", "") }
-    private val headerEpg by lazy { check("Also use the guide the playlist names in its header (x-tvg-url)") }
-    private val transcode by lazy { check("Ask the tuner for H.264 (HDHomeRun EXTEND models only). Turn on if channels play sound but no picture") }
+    private val epg by lazy { field("Adres van de gids (XMLTV), niet verplicht", "", InputType.TYPE_TEXT_VARIATION_URI) }
+    private val profile by lazy { field("Uitvoerprofiel, niet verplicht (leeg voor alle zenders)", "") }
+    private val headerEpg by lazy { check("Ook de gids gebruiken die de afspeellijst in haar kop noemt (x-tvg-url)") }
+    private val transcode by lazy { check("De tuner om H.264 vragen (alleen HDHomeRun EXTEND). Zet dit aan als zenders geluid maar geen beeld geven") }
     private val appChecks = LinkedHashMap<String, CheckBox>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,42 +50,42 @@ class SourceEditorActivity : Activity() {
 
         form = Ui.vertical(this, 14).apply { setPadding(dp(64), dp(40), dp(64), dp(40)) }
         result = Ui.text(this, "", 16f, Ui.DIM, lines = 4)
-        form.addView(Ui.text(this, (if (existing == null) "Add " else "Edit ") + SourcesScreen.typeLabel(type), 28f, bold = true))
+        form.addView(Ui.text(this, SourcesScreen.typeLabel(type) + (if (existing == null) " toevoegen" else " bewerken"), 28f, bold = true))
         when (type) {
             SourceType.M3U -> {
-                hint("The address of an M3U or M3U8 playlist you are allowed to use. Many IPTV services give one; it is stored encrypted on this TV.")
-                labelled("Playlist address", url, "http://192.168.1.10:8000/playlist.m3u")
-                labelled("Name", name, "My playlist"); add(epg); add(headerEpg)
+                hint("Het adres van een M3U- of M3U8-afspeellijst die je mag gebruiken. Veel IPTV-diensten geven er een; ze wordt versleuteld op deze tv bewaard.")
+                labelled("Adres van de afspeellijst", url, "http://192.168.1.10:8000/playlist.m3u")
+                labelled("Naam", name, "Mijn afspeellijst"); add(epg); add(headerEpg)
             }
             SourceType.XMLTV -> {
-                hint("An XMLTV guide (.xml or .xml.gz). Its programmes are matched to channels by tvg-id, or by name for channels without one.")
-                labelled("Guide address", url, "http://192.168.1.10:8000/guide.xml")
-                labelled("Name", name, "My guide")
+                hint("Een XMLTV-gids (.xml of .xml.gz). Een programma hoort bij de zender met dezelfde tvg-id, of met dezelfde naam als de zender er geen heeft.")
+                labelled("Adres van de gids", url, "http://192.168.1.10:8000/guide.xml")
+                labelled("Naam", name, "Mijn gids")
             }
             SourceType.DISPATCHARR -> {
-                hint("Your Dispatcharr server's address, as you open it in a browser. This app reads its /output/m3u and /output/epg. If you get \"refused access\", allow this TV's network under Dispatcharr's M3U/EPG network settings.")
-                labelled("Server address", url, "http://192.168.1.10:9191")
-                labelled("Name", name, "Dispatcharr"); add(profile)
+                hint("Het adres van je Dispatcharr-server, zoals je het in een browser opent. Deze app leest er /output/m3u en /output/epg. Krijg je \"weigert de toegang\", laat dan het netwerk van deze tv toe in de M3U/EPG-netwerkinstellingen van Dispatcharr.")
+                labelled("Adres van de server", url, "http://192.168.1.10:9191")
+                labelled("Naam", name, "Dispatcharr"); add(profile)
             }
             SourceType.HDHOMERUN -> {
-                hint("HDHomeRun tuners are found on the local network. The guide is not read from SiliconDust's online service; add an XMLTV guide for listings.")
+                hint("HDHomeRun-tuners worden op het lokale netwerk gezocht. De gids komt niet van de onlinedienst van SiliconDust; voeg een XMLTV-gids toe voor de programma's.")
                 val found = Ui.vertical(this, 8)
-                add(Ui.button(this, "Scan the network") { scan(found) })
+                add(Ui.button(this, "Netwerk doorzoeken") { scan(found) })
                 add(found)
-                labelled("Tuner address", url, "192.168.1.50")
-                labelled("Name", name, "Antenna"); add(transcode)
+                labelled("Adres van de tuner", url, "192.168.1.50")
+                labelled("Naam", name, "Antenne"); add(transcode)
             }
             SourceType.APPS -> {
-                hint("Apps you pick appear as shortcuts on Home. They open the app; this app cannot read their channels or guides, so they are never shown as channels.")
+                hint("De apps die je kiest, staan als snelkoppeling op Start. Ze openen de app zelf; deze app kan hun zenders en gidsen niet lezen.")
                 val picked = existing?.packages?.toSet()
                 Apps.detected(this).forEach { appCheck(it.pkg, it.label, picked?.contains(it.pkg) ?: true) }
-                if (appChecks.isEmpty()) hint("None of the live-TV apps this app knows is installed.")
+                if (appChecks.isEmpty()) hint("Geen van de live-tv-apps die deze app kent, is geïnstalleerd.")
                 val more = Ui.vertical(this, 8)
-                add(Ui.button(this, "Show every TV app") {
+                add(Ui.button(this, "Alle tv-apps tonen") {
                     Apps.allTvApps(this).filter { it.pkg !in appChecks }.forEach { appCheck(it.pkg, it.label, picked?.contains(it.pkg) == true, more) }
                 })
                 add(more)
-                name.setText("Streaming apps")
+                name.setText("Streaming-apps")
             }
         }
         existing?.let { e ->
@@ -94,9 +94,9 @@ class SourceEditorActivity : Activity() {
         } ?: run { headerEpg.isChecked = true }
 
         val buttons = Ui.horizontal(this, 16)
-        buttons.addView(Ui.button(this, "Save") { save() })
-        if (type != SourceType.APPS) buttons.addView(Ui.button(this, "Check") { test() })
-        buttons.addView(Ui.button(this, "Cancel") { finish() })
+        buttons.addView(Ui.button(this, "Opslaan") { save() })
+        if (type != SourceType.APPS) buttons.addView(Ui.button(this, "Controleren") { test() })
+        buttons.addView(Ui.button(this, "Annuleren") { finish() })
         form.addView(buttons, Ui.lp(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(10) })
         form.addView(result)
 
@@ -144,16 +144,16 @@ class SourceEditorActivity : Activity() {
 
     private fun scan(into: LinearLayout) {
         into.removeAllViews()
-        into.addView(Ui.text(this, "Scanning…", 16f, Ui.DIM))
+        into.addView(Ui.text(this, "Zoeken…", 16f, Ui.DIM))
         scope.launch {
             val devices = withContext(Dispatchers.IO) { runCatching { HdHomeRun.discover() }.getOrDefault(emptyList()) }
             into.removeAllViews()
-            if (devices.isEmpty()) into.addView(Ui.text(this@SourceEditorActivity, "No tuner answered. Check it is on the same network, or type its address below.", 16f, Ui.ERROR, lines = 3))
+            if (devices.isEmpty()) into.addView(Ui.text(this@SourceEditorActivity, "Geen tuner antwoordde. Kijk of hij op hetzelfde netwerk zit, of typ zijn adres hieronder.", 16f, Ui.ERROR, lines = 3))
             devices.forEach { d ->
                 into.addView(Ui.button(this@SourceEditorActivity, "${d.name} ${d.model} · ${d.host} · ${d.tuners} tuners") {
                     url.setText(d.host)
                     if (name.text.isBlank()) name.setText(d.name)
-                    result.text = "Selected ${d.host}. Save to add it."
+                    result.text = "${d.host} gekozen. Sla op om hem toe te voegen."
                 })
             }
             into.getChildAt(0)?.requestFocus()
@@ -165,11 +165,11 @@ class SourceEditorActivity : Activity() {
         val n = name.text.toString().trim().ifEmpty { defaultName() }
         val e = epg.text.toString().trim()
         when (type) {
-            SourceType.M3U, SourceType.XMLTV, SourceType.DISPATCHARR -> if (!M3uParser.isHttp(u)) return fail("Enter an address starting with http:// or https://")
-            SourceType.HDHOMERUN -> if (u.isEmpty() || u.contains(' ')) return fail("Enter the tuner's address, or scan for it")
+            SourceType.M3U, SourceType.XMLTV, SourceType.DISPATCHARR -> if (!M3uParser.isHttp(u)) return fail("Vul een adres in dat begint met http:// of https://")
+            SourceType.HDHOMERUN -> if (u.isEmpty() || u.contains(' ')) return fail("Vul het adres van de tuner in, of zoek hem")
             SourceType.APPS -> Unit
         }
-        if (type == SourceType.M3U && e.isNotEmpty() && !M3uParser.isHttp(e)) return fail("The guide address must start with http:// or https://")
+        if (type == SourceType.M3U && e.isNotEmpty() && !M3uParser.isHttp(e)) return fail("Het adres van de gids moet beginnen met http:// of https://")
         return (existing ?: SourceConfig(type = type, name = n)).copy(
             name = n, url = u, epgUrl = e, profile = profile.text.toString().trim(),
             useHeaderEpg = headerEpg.isChecked, transcode = transcode.isChecked,
@@ -178,8 +178,8 @@ class SourceEditorActivity : Activity() {
     }
 
     private fun defaultName() = when (type) {
-        SourceType.M3U -> "Playlist"; SourceType.XMLTV -> "Guide"; SourceType.DISPATCHARR -> "Dispatcharr"
-        SourceType.HDHOMERUN -> "Antenna"; SourceType.APPS -> "Streaming apps"
+        SourceType.M3U -> "Afspeellijst"; SourceType.XMLTV -> "Gids"; SourceType.DISPATCHARR -> "Dispatcharr"
+        SourceType.HDHOMERUN -> "Antenne"; SourceType.APPS -> "Streaming-apps"
     }
 
     private fun fail(msg: String): SourceConfig? { result.setTextColor(Ui.ERROR); result.text = msg; return null }
@@ -193,7 +193,7 @@ class SourceEditorActivity : Activity() {
 
     private fun test() {
         val s = build() ?: return
-        result.setTextColor(Ui.DIM); result.text = "Checking…"
+        result.setTextColor(Ui.DIM); result.text = "Controleren…"
         scope.launch {
             val msg = withContext(Dispatchers.IO) {
                 try {
@@ -201,14 +201,14 @@ class SourceEditorActivity : Activity() {
                         be.svdv.tvgids.data.Http.open(s.url, 256L * 1024 * 1024).use { input ->
                             val head = ByteArray(4096); val n = input.read(head)
                             val t = String(head, 0, maxOf(n, 0))
-                            if (t.contains("<tv")) "Found an XMLTV guide. Save to read it." else throw java.io.IOException("That address did not return an XMLTV guide")
+                            if (t.contains("<tv")) "XMLTV-gids gevonden. Sla op om hem te lezen." else throw java.io.IOException("Op dat adres staat geen XMLTV-gids")
                         }
                     } else {
                         val r = Providers.forType(type).load(s)
-                        "Found ${SourcesScreen.plural(r.channels.size, "channel")}" + (if (r.skipped > 0) ", ${r.skipped} skipped" else "") +
-                            (if (r.epgUrls.isNotEmpty()) " and a guide address" else "") + ". Save to add them."
+                        "${SourcesScreen.plural(r.channels.size, "zender")} gevonden" + (if (r.skipped > 0) ", ${r.skipped} overgeslagen" else "") +
+                            (if (r.epgUrls.isNotEmpty()) ", met een gidsadres" else "") + ". Sla op om ze toe te voegen."
                     }
-                } catch (e: Exception) { "!" + (be.svdv.tvgids.data.Http.friendly(e).message ?: "Could not read it") }
+                } catch (e: Exception) { "!" + (be.svdv.tvgids.data.Http.friendly(e).message ?: "Kon het niet lezen") }
             }
             result.setTextColor(if (msg.startsWith("!")) Ui.ERROR else Ui.OK)
             result.text = msg.removePrefix("!")

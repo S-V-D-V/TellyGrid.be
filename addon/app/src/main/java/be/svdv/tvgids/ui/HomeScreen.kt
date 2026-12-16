@@ -26,7 +26,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         isFillViewport = true
         isVerticalScrollBarEnabled = false
         val head = Ui.horizontal(ctx).apply {
-            addView(Ui.text(ctx, "Live TV", 34f, bold = true), Ui.lp(0, Ui.WRAP, 1f))
+            addView(Ui.text(ctx, "Live tv", 34f, bold = true), Ui.lp(0, Ui.WRAP, 1f))
             addView(clock)
         }
         body.addView(head)
@@ -53,26 +53,26 @@ class HomeScreen(host: MainActivity) : Screen(host) {
         val nn = withContext(Dispatchers.IO) { repo.nowNext((recents + favList).distinctBy { it.key }) }
 
         summary.text = when {
-            !hasSources -> "No sources yet. Add an M3U playlist, Dispatcharr, an HDHomeRun tuner or your streaming apps."
-            channels.isEmpty() -> "Your sources have no channels yet. Check Sources for errors, or refresh."
-            else -> "${channels.size} channels" + (if (apps.isNotEmpty()) " · ${apps.size} app${if (apps.size == 1) "" else "s"}" else "")
+            !hasSources -> "Nog geen bronnen. Voeg een M3U-afspeellijst, Dispatcharr, een HDHomeRun-tuner of je streaming-apps toe."
+            channels.isEmpty() -> "Je bronnen hebben nog geen zenders. Kijk onder Bronnen of er fouten zijn, of vernieuw."
+            else -> "${channels.size} zenders" + (if (apps.isNotEmpty()) " · ${apps.size} app${if (apps.size == 1) "" else "s"}" else "")
         }
 
         actions.removeAllViews()
         if (channels.isNotEmpty()) {
-            actions.addView(Ui.button(ctx, "Open the guide") { host.go(MainActivity.Page.GUIDE) })
-            actions.addView(Ui.button(ctx, "All channels") { host.go(MainActivity.Page.LIVE) })
-            recents.firstOrNull()?.let { last -> actions.addView(Ui.button(ctx, "Resume ${last.name}") { host.play(channels, channels.indexOfFirst { it.key == last.key }.coerceAtLeast(0)) }) }
+            actions.addView(Ui.button(ctx, "Naar de gids") { host.go(MainActivity.Page.GUIDE) })
+            actions.addView(Ui.button(ctx, "Alle zenders") { host.go(MainActivity.Page.LIVE) })
+            recents.firstOrNull()?.let { last -> actions.addView(Ui.button(ctx, "Verder met ${last.name}") { host.play(channels, channels.indexOfFirst { it.key == last.key }.coerceAtLeast(0)) }) }
         }
         if (!hasSources || channels.isEmpty()) {
-            actions.addView(Ui.button(ctx, "Set up sources") { ctx.startActivity(Intent(ctx, OnboardingActivity::class.java)) })
+            actions.addView(Ui.button(ctx, "Bronnen instellen") { ctx.startActivity(Intent(ctx, OnboardingActivity::class.java)) })
         }
-        actions.addView(Ui.button(ctx, "Refresh") { repo.refreshAll(); Toast.makeText(ctx, "Refreshing…", Toast.LENGTH_SHORT).show() })
+        actions.addView(Ui.button(ctx, "Vernieuwen") { repo.refreshAll(); Toast.makeText(ctx, "Bezig met vernieuwen…", Toast.LENGTH_SHORT).show() })
 
         rows.removeAllViews()
-        if (recents.isNotEmpty()) rows.addView(channelRow("Recently watched", recents, nn))
-        if (favList.isNotEmpty()) rows.addView(channelRow("Favorites", favList, nn))
-        else if (channels.isNotEmpty()) rows.addView(Ui.text(ctx, "Hold OK on a channel to add it to Favorites.", 16f, Ui.DIM))
+        if (recents.isNotEmpty()) rows.addView(channelRow("Laatst bekeken", recents, nn))
+        if (favList.isNotEmpty()) rows.addView(channelRow("Favorieten", favList, nn))
+        else if (channels.isNotEmpty()) rows.addView(Ui.text(ctx, "Houd OK ingedrukt op een zender om hem bij je favorieten te zetten.", 16f, Ui.DIM))
         if (apps.isNotEmpty()) rows.addView(appRow(apps))
         if (hadFocus) focusFirst()
     }
@@ -87,7 +87,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
                 setOnClickListener { host.play(list, i) }
                 setOnLongClickListener {
                     val on = repo.toggleFavorite(ch.key)
-                    Toast.makeText(ctx, if (on) "Added ${ch.name} to Favorites" else "Removed ${ch.name} from Favorites", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, if (on) "${ch.name} staat bij je favorieten" else "${ch.name} is uit je favorieten", Toast.LENGTH_SHORT).show()
                     true
                 }
             })
@@ -99,7 +99,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
     private fun appRow(apps: List<be.svdv.tvgids.model.AppShortcut>): View {
         val box = Ui.vertical(ctx, 12)
         box.addView(Ui.text(ctx, "Apps", 20f, bold = true))
-        box.addView(Ui.text(ctx, "These open the app itself. Their channels are not part of this guide.", 14f, Ui.DIM))
+        box.addView(Ui.text(ctx, "Deze openen de app zelf. Hun zenders staan niet in deze gids.", 14f, Ui.DIM))
         val strip = Ui.horizontal(ctx, 20).apply { clipChildren = false; setPadding(dp(6), dp(8), dp(6), dp(8)) }
         val pm = ctx.packageManager
         apps.forEach { a ->
@@ -108,7 +108,7 @@ class HomeScreen(host: MainActivity) : Screen(host) {
                 bindApp(a.label, icon)
                 setOnClickListener {
                     val i = Apps.launchIntent(ctx, a.pkg)
-                    if (i != null) ctx.startActivity(i) else Toast.makeText(ctx, "${a.label} is not installed any more", Toast.LENGTH_SHORT).show()
+                    if (i != null) ctx.startActivity(i) else Toast.makeText(ctx, "${a.label} is niet meer geïnstalleerd", Toast.LENGTH_SHORT).show()
                 }
             })
         }

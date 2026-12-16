@@ -37,7 +37,7 @@ class ChannelsScreen(host: MainActivity, private val favoritesOnly: Boolean) : S
     private var query = ""
     private var nnJob: Job? = null
 
-    private val title = Ui.text(ctx, if (favoritesOnly) "Favorites" else "Live TV", 30f, bold = true)
+    private val title = Ui.text(ctx, if (favoritesOnly) "Favorieten" else "Zenders", 30f, bold = true)
     private val empty = Ui.text(ctx, "", 18f, Ui.DIM, lines = 4)
     private val adapter = ChannelAdapter({ list, i -> host.play(list, i) }, ::toggleFav)
     private val list = RecyclerView(ctx).apply {
@@ -56,7 +56,7 @@ class ChannelsScreen(host: MainActivity, private val favoritesOnly: Boolean) : S
         setPadding(0, dp(4), 0, dp(24)); clipToPadding = false
     }
     private val search = EditText(ctx).apply {
-        hint = "Search channels"
+        hint = "Zenders zoeken"
         setHintTextColor(Ui.DIM); setTextColor(Ui.TEXT); textSize = 18f
         isSingleLine = true
         imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -95,12 +95,12 @@ class ChannelsScreen(host: MainActivity, private val favoritesOnly: Boolean) : S
 
     private fun rebuildCats() {
         val out = ArrayList<Cat>()
-        out += Cat("All channels") { true }
+        out += Cat("Alle zenders") { true }
         if (!favoritesOnly) {
-            out += Cat("Favorites") { it.key in favs }
+            out += Cat("Favorieten") { it.key in favs }
             channels.mapNotNull { it.group }.distinct().forEach { g -> out += Cat(g) { it.group == g } }
             val sources = channels.flatMap { it.sourceNames }.distinct()
-            if (sources.size > 1) sources.forEach { s -> out += Cat("From $s") { s in it.sourceNames } }
+            if (sources.size > 1) sources.forEach { s -> out += Cat("Bron: $s") { s in it.sourceNames } }
         }
         cats = out
         if (catIndex >= cats.size) catIndex = 0
@@ -117,10 +117,10 @@ class ChannelsScreen(host: MainActivity, private val favoritesOnly: Boolean) : S
         adapter.submit(shown)
         empty.text = when {
             shown.isNotEmpty() -> ""
-            channels.isEmpty() -> "No channels yet. Add a source in Sources."
-            favoritesOnly && favs.isEmpty() -> "No favourites yet. Hold OK on a channel in Live TV or the Guide to add it."
-            query.isNotEmpty() -> "No channel matches \"$query\"."
-            else -> "No channels here."
+            channels.isEmpty() -> "Nog geen zenders. Voeg een bron toe onder Bronnen."
+            favoritesOnly && favs.isEmpty() -> "Nog geen favorieten. Houd OK ingedrukt op een zender in Zenders of de Gids om hem toe te voegen."
+            query.isNotEmpty() -> "Geen zender past bij \"$query\"."
+            else -> "Hier zijn geen zenders."
         }
         empty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         loadNowNext()
@@ -138,7 +138,7 @@ class ChannelsScreen(host: MainActivity, private val favoritesOnly: Boolean) : S
 
     private fun toggleFav(ch: Channel) {
         val on = repo.toggleFavorite(ch.key)
-        Toast.makeText(ctx, if (on) "Added ${ch.name} to Favorites" else "Removed ${ch.name} from Favorites", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, if (on) "${ch.name} staat bij je favorieten" else "${ch.name} is uit je favorieten", Toast.LENGTH_SHORT).show()
     }
 
     override fun focusFirst(): Boolean {

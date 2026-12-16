@@ -54,14 +54,14 @@ object HdHomeRun {
 
     fun load(cfg: SourceConfig): ProviderResult {
         val host = clean(cfg.url)
-        if (host.isEmpty()) throw IOException("Enter the tuner's address, or scan for it")
+        if (host.isEmpty()) throw IOException("Vul het adres van de tuner in, of zoek hem")
         try {
             val lineupUrl = runCatching { JSONObject(Http.text("http://$host/discover.json", 64 * 1024)).optString("LineupURL") }
                 .getOrNull()?.takeIf { it.startsWith("http") } ?: "http://$host/lineup.json"
             val arr = JSONArray(Http.text(lineupUrl, 8L * 1024 * 1024))
             return parseLineup(arr, cfg)
         } catch (e: org.json.JSONException) {
-            throw IOException("The tuner's channel list could not be read")
+            throw IOException("De zenderlijst van de tuner kon niet gelezen worden")
         } catch (e: Exception) {
             throw Http.friendly(e)
         }

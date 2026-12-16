@@ -29,7 +29,7 @@ class MainActivity : Activity() {
     val scope = MainScope()
     val repo get() = (application as TvHubApp).repo
 
-    enum class Page(val label: String) { HOME("Home"), LIVE("Live TV"), GUIDE("Guide"), FAVORITES("Favorites"), SOURCES("Sources"), SETTINGS("Settings") }
+    enum class Page(val label: String) { HOME("Start"), LIVE("Zenders"), GUIDE("Gids"), FAVORITES("Favorieten"), SOURCES("Bronnen"), SETTINGS("Instellingen") }
 
     private lateinit var content: FrameLayout
     private lateinit var status: TextView
@@ -41,7 +41,7 @@ class MainActivity : Activity() {
      * item (when the view that had it was rebuilt meanwhile). That must not switch the page.
      */
     private var restoring = false
-    /** "Play a channel when the app opens" has already fired for this launch. */
+    /** "Een zender starten bij het openen" has already fired for this launch. */
     private var autoPlayed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

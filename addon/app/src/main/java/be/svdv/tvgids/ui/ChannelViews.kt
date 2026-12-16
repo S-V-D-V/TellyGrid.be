@@ -55,12 +55,12 @@ class ChannelRow(c: Context) : LinearLayout(c) {
             progress.visibility = View.VISIBLE
             progress.progress = (((nowMs - cur.start) * 1000) / (cur.stop - cur.start).coerceAtLeast(1)).toInt()
         } else {
-            now.text = if (ch.epgIds.isEmpty()) "No guide information" else "No programme listed now"
+            now.text = if (ch.epgIds.isEmpty()) "Geen gidsinformatie" else "Nu geen programma in de gids"
             progress.visibility = View.GONE
         }
-        next.text = nx?.let { "Next  ${Ui.time(context, it.start)}  ${it.title}" } ?: ""
+        next.text = nx?.let { "Straks  ${Ui.time(context, it.start)}  ${it.title}" } ?: ""
         next.visibility = if (nx == null) View.GONE else View.VISIBLE
-        contentDescription = listOfNotNull(ch.number, ch.name, cur?.title?.let { "now $it" }).joinToString(", ")
+        contentDescription = listOfNotNull(ch.number, ch.name, cur?.title?.let { "nu $it" }).joinToString(", ")
     }
 }
 
@@ -119,10 +119,10 @@ class ChannelCard(c: Context) : LinearLayout(c) {
 
     fun bindApp(label: String, icon: android.graphics.drawable.Drawable?) {
         name.text = label
-        sub.text = "Opens the app"
+        sub.text = "Opent de app"
         initial.text = if (icon == null) label else ""
         initial.visibility = View.VISIBLE
         logo.setImageDrawable(icon)
-        contentDescription = "$label, opens the app"
+        contentDescription = "$label, opent de app"
     }
 }

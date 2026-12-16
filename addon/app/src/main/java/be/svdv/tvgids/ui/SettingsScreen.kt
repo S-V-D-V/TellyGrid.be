@@ -17,7 +17,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         clipChildren = false; clipToPadding = false
         isVerticalScrollBarEnabled = false
         val col = Ui.vertical(ctx, 18)
-        col.addView(Ui.text(ctx, "Settings", 30f, bold = true))
+        col.addView(Ui.text(ctx, "Instellingen", 30f, bold = true))
         col.addView(list)
         addView(col, Ui.lp())
         build()
@@ -26,31 +26,31 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     private fun build() {
         val p = repo.prefs
         list.removeAllViews()
-        row("Merge duplicate channels", if (p.mergeDuplicates) "On: channels with the same tvg-id in several sources show once, and the player falls back between their streams" else "Off: every source keeps its own copy") {
+        row("Dubbele zenders samenvoegen", if (p.mergeDuplicates) "Aan: zenders met dezelfde tvg-id uit verschillende bronnen staan er één keer, en hun streams en apps zijn elkaars reserve" else "Uit: elke bron houdt haar eigen kopie") {
             repo.setMerge(!p.mergeDuplicates); build()
         }
-        row("Guide length", "${p.guideDays} day${if (p.guideDays == 1) "" else "s"} of listings. Longer guides use more storage and take longer to read") {
+        row("Lengte van de gids", "${p.guideDays} dag${if (p.guideDays == 1) "" else "en"} programma's. Een langere gids neemt meer plaats in en leest trager") {
             p.guideDays = when (p.guideDays) { 1 -> 2; 2 -> 3; 3 -> 7; else -> 1 }; build()
-            Toast.makeText(ctx, "Takes effect at the next refresh", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Geldt vanaf de volgende vernieuwing", Toast.LENGTH_SHORT).show()
         }
-        row("Refresh when the app opens", if (p.refreshHours == 0) "Never on its own; use Refresh" else "If the last refresh is older than ${p.refreshHours} hours. Nothing runs in the background") {
+        row("Vernieuwen bij het openen", if (p.refreshHours == 0) "Nooit vanzelf; gebruik Vernieuwen" else "Als de laatste vernieuwing ouder is dan ${p.refreshHours} uur. Niets draait op de achtergrond") {
             p.refreshHours = when (p.refreshHours) { 6 -> 12; 12 -> 24; 24 -> 0; else -> 6 }; build()
         }
-        row("Play a channel when the app opens",
-            if (p.autoPlay) "On: the last channel watched, or the lowest number"
-            else "Off: the app opens on Home") {
+        row("Een zender starten bij het openen",
+            if (p.autoPlay) "Aan: de laatst bekeken zender, of het laagste nummer"
+            else "Uit: de app opent op de gids") {
             p.autoPlay = !p.autoPlay; build()
         }
-        row("Animations", if (p.animations) "On" else "Off: no zoom on focus and no scrolling motion, for slow TVs") {
+        row("Animaties", if (p.animations) "Aan" else "Uit: geen zoom bij focus en geen scrollbeweging, voor trage tv's") {
             p.animations = !p.animations; build()
         }
-        row("Clear recently watched", "Empties the Recently watched row") {
-            repo.clearRecents(); Toast.makeText(ctx, "Cleared", Toast.LENGTH_SHORT).show()
+        row("Laatst bekeken wissen", "Maakt de rij Laatst bekeken leeg") {
+            repo.clearRecents(); Toast.makeText(ctx, "Gewist", Toast.LENGTH_SHORT).show()
         }
-        row("Run setup again", "The first-launch steps for adding sources") {
+        row("Welkomstscherm opnieuw", "Het scherm van de eerste start, om bronnen toe te voegen") {
             ctx.startActivity(Intent(ctx, OnboardingActivity::class.java))
         }
-        row("About and licences", "${ctx.getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}, based on TV Hub (MIT licence)") { about() }
+        row("Over deze app en licenties", "${ctx.getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}, gebaseerd op TV Hub (MIT-licentie)") { about() }
     }
 
     private fun row(title: String, sub: String, onClick: () -> Unit) {
@@ -77,7 +77,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 isFocusable = true
                 addView(TextView(ctx).apply { this.text = text; setTextColor(Ui.TEXT); textSize = 14f; setPadding(dp(28), dp(8), dp(28), dp(8)) })
             })
-            .setPositiveButton("Close", null).show()
+            .setPositiveButton("Sluiten", null).show()
     }
 
     override fun focusFirst(): Boolean = list.getChildAt(0)?.requestFocus() ?: false

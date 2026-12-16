@@ -29,18 +29,18 @@ object Http {
             if (code in 300..399) {
                 val loc = c.getHeaderField("Location")
                 c.disconnect()
-                if (loc.isNullOrEmpty()) throw HttpError("The server redirected without saying where")
+                if (loc.isNullOrEmpty()) throw HttpError("De server stuurde door zonder te zeggen waarheen")
                 current = URL(URL(current), loc).toString()
-                if (!current.startsWith("http://") && !current.startsWith("https://")) throw HttpError("The server redirected to an unsupported address")
+                if (!current.startsWith("http://") && !current.startsWith("https://")) throw HttpError("De server stuurde door naar een adres dat niet werkt")
                 return@repeat
             }
             if (code !in 200..299) {
                 c.disconnect()
                 throw HttpError(
                     when (code) {
-                        401, 403 -> "The server refused access (HTTP $code). Check the address, or the server's allowed networks"
-                        404 -> "Nothing at that address (HTTP 404)"
-                        else -> "The server answered HTTP $code"
+                        401, 403 -> "De server weigert de toegang (HTTP $code). Kijk het adres na, of de netwerken die de server toelaat"
+                        404 -> "Niets op dat adres (HTTP 404)"
+                        else -> "De server antwoordde HTTP $code"
                     }
                 )
             }
@@ -50,20 +50,20 @@ object Http {
             raw.reset()
             return if (b0 == 0x1f && b1 == 0x8b) Limited(GZIPInputStream(raw, 64 * 1024), maxBytes * 8) else raw
         }
-        throw HttpError("Too many redirects")
+        throw HttpError("Te veel doorverwijzingen")
     }
 
     fun text(url: String, maxBytes: Long = 4L * 1024 * 1024): String = open(url, maxBytes).use { it.readBytes().toString(Charsets.UTF_8) }
 
     fun friendly(e: Throwable): IOException = when (e) {
         is HttpError -> e
-        is UnknownHostException -> HttpError("Can't find that server. Check the address and the TV's network")
-        is SocketTimeoutException -> HttpError("The server took too long to answer")
-        is SSLException -> HttpError("The secure connection failed (certificate or TLS problem)")
-        is java.net.ConnectException -> HttpError("Can't connect to the server. Is it running and reachable from the TV?")
-        is TooLarge -> HttpError(e.message ?: "The file is too large")
-        is IOException -> HttpError("Network error: ${e.javaClass.simpleName}")
-        else -> HttpError("Unexpected error: ${e.javaClass.simpleName}")
+        is UnknownHostException -> HttpError("Die server is niet te vinden. Kijk het adres en het netwerk van de tv na")
+        is SocketTimeoutException -> HttpError("De server antwoordde te traag")
+        is SSLException -> HttpError("De beveiligde verbinding mislukte (certificaat of TLS)")
+        is java.net.ConnectException -> HttpError("Geen verbinding met de server. Draait hij en is hij bereikbaar vanaf de tv?")
+        is TooLarge -> HttpError(e.message ?: "Het bestand is te groot")
+        is IOException -> HttpError("Netwerkfout: ${e.javaClass.simpleName}")
+        else -> HttpError("Onverwachte fout: ${e.javaClass.simpleName}")
     }
 
     class TooLarge(message: String) : IOException(message)
@@ -73,6 +73,6 @@ object Http {
         private var count = 0L
         override fun read(): Int = super.read().also { if (it >= 0) bump(1) }
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) bump(it.toLong()) }
-        private fun bump(n: Long) { count += n; if (count > max) throw TooLarge("The file is larger than ${max / (1024 * 1024)} MB") }
+        private fun bump(n: Long) { count += n; if (count > max) throw TooLarge("Het bestand is groter dan ${max / (1024 * 1024)} MB") }
     }
 }

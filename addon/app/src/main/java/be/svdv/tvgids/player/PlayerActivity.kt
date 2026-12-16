@@ -92,7 +92,7 @@ class PlayerActivity : Activity() {
         }
         errorText = Ui.text(this, "", 18f, lines = 4)
         errorBox.addView(errorText)
-        errorBox.addView(Ui.text(this, "OK: try again · Up/Down: other channels · Back: guide", 15f, Ui.DIM))
+        errorBox.addView(Ui.text(this, "OK: opnieuw · Op/Neer: andere zenders · Terug: gids", 15f, Ui.DIM))
         root.addView(errorBox, FrameLayout.LayoutParams(dp(640), Ui.WRAP, Gravity.CENTER))
         setContentView(root)
     }
@@ -126,7 +126,7 @@ class PlayerActivity : Activity() {
                         Log.i("Playing: video ${v?.sampleMimeType} ${v?.width}x${v?.height}, audio ${a?.sampleMimeType} ${a?.channelCount}ch")
                     }
                     // A live stream that ends was cut by the server; start it again.
-                    if (state == Player.STATE_ENDED) recover("The stream ended")
+                    if (state == Player.STATE_ENDED) recover("De stream is gestopt")
                 }
                 override fun onPlayerError(error: PlaybackException) { onError(error) }
             })
@@ -155,7 +155,7 @@ class PlayerActivity : Activity() {
 
     private fun playStream(s: StreamRef?, forceHls: Boolean = false) {
         val p = player ?: return
-        if (s == null) { showError("This channel has no stream address."); return }
+        if (s == null) { showError("Deze zender heeft geen streamadres."); return }
         val headers = HashMap<String, String>()
         s.referrer?.let { headers["Referer"] = it }
         val http = DefaultHttpDataSource.Factory()
@@ -198,7 +198,7 @@ class PlayerActivity : Activity() {
                 streamIndex++; retries = 0; triedHls = false
                 playStream(ch.streams[streamIndex])
                 overlay.setSource(ch.streams[streamIndex].sourceName, index, list.size)
-                overlay.flash("Trying ${ch.streams[streamIndex].sourceName}")
+                overlay.flash("Nu via ${ch.streams[streamIndex].sourceName}")
             }
             else -> showError(message(e))
         }
@@ -206,7 +206,7 @@ class PlayerActivity : Activity() {
 
     private fun recover(note: String?) {
         retries++
-        if (retries > 3) { showError(note ?: "The stream keeps stopping."); return }
+        if (retries > 3) { showError(note ?: "De stream stopt steeds."); return }
         spinner.visibility = View.VISIBLE
         main.postDelayed({ player?.let { it.seekToDefaultPosition(); it.prepare(); it.play() } }, 1500L * retries)
     }
@@ -220,19 +220,19 @@ class PlayerActivity : Activity() {
 
     private fun message(e: PlaybackException): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> when (val code = (e.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode) {
-            404, 410 -> "The stream is not on its server any more (HTTP $code)."
-            401, 403 -> "The stream's server refused it (HTTP $code). The link may have expired, or the account may be in use elsewhere."
-            null -> "The stream's server answered with an error."
-            else -> "The stream's server answered HTTP $code."
+            404, 410 -> "De stream staat niet meer op de server (HTTP $code)."
+            401, 403 -> "De server weigert de stream (HTTP $code). De link is misschien verlopen, of het account is elders in gebruik."
+            null -> "De server van de stream gaf een fout."
+            else -> "De server van de stream antwoordde HTTP $code."
         }
-        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> "The stream was not found on its server."
-        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Can't reach the stream's server."
-        PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> "This TV blocked an unencrypted (http) stream."
-        PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> "This stream's format is not supported."
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> "De stream staat niet op de server."
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "De server van de stream is niet bereikbaar."
+        PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> "Deze tv blokkeert een onversleutelde (http-)stream."
+        PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> "Het formaat van deze stream wordt niet ondersteund."
         PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
-            "This TV can't decode this channel's video or sound (for example MPEG-2 broadcast video or AC-4 audio)."
-        PlaybackException.ERROR_CODE_DRM_UNSPECIFIED, PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED -> "This channel is encrypted (DRM) and can't be played here."
-        else -> "Playback failed (${e.errorCodeName})."
+            "Deze tv kan het beeld of geluid van deze zender niet decoderen (bijvoorbeeld MPEG-2-video of AC-4-audio)."
+        PlaybackException.ERROR_CODE_DRM_UNSPECIFIED, PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED -> "Deze zender is versleuteld (DRM) en speelt hier niet af."
+        else -> "Afspelen mislukt (${e.errorCodeName})."
     }
 
     private fun showError(msg: String) {
@@ -255,7 +255,7 @@ class PlayerActivity : Activity() {
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { tune(index + 1); return true }
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { tune(index - 1); return true }
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_LAST_CHANNEL -> { if (previous >= 0) tune(previous) else overlay.flash("No previous channel yet"); return true }
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_LAST_CHANNEL -> { if (previous >= 0) tune(previous) else overlay.flash("Nog geen vorige zender"); return true }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_INFO -> { showInfo(); return true }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_CAPTIONS -> { tracksDialog(); return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { event.startTracking(); return true }
@@ -289,7 +289,7 @@ class PlayerActivity : Activity() {
 
     private val tuneDigits = Runnable {
         val i = list.indexOfFirst { it.number == digits }.takeIf { it >= 0 } ?: list.indexOfFirst { it.number?.substringBefore('.') == digits }
-        if (i >= 0) tune(i) else overlay.flash("No channel $digits")
+        if (i >= 0) tune(i) else overlay.flash("Geen zender $digits")
         digits = ""
     }
 
@@ -304,30 +304,30 @@ class PlayerActivity : Activity() {
                 if (!g.isTrackSupported(t)) continue
                 val f = g.getTrackFormat(t)
                 val mark = if (g.isTrackSelected(t)) "● " else "   "
-                opts += Opt(mark + "Audio: " + (f.label ?: f.language ?: "Track ${opts.size + 1}") + (f.channelCount.takeIf { it > 0 }?.let { " · ${it}ch" } ?: "")) {
+                opts += Opt(mark + "Geluid: " + (f.label ?: f.language ?: "Spoor ${opts.size + 1}") + (f.channelCount.takeIf { it > 0 }?.let { " · ${it}ch" } ?: "")) {
                     p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, t)).build()
                 }
             }
         }
         val text = groups.filter { it.type == C.TRACK_TYPE_TEXT }
         val textOn = text.any { it.isSelected }
-        opts += Opt((if (!textOn) "● " else "   ") + "Subtitles: off") {
+        opts += Opt((if (!textOn) "● " else "   ") + "Ondertitels: uit") {
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
         }
         text.forEach { g: Tracks.Group ->
             for (t in 0 until g.length) {
                 if (!g.isTrackSupported(t)) continue
                 val f = g.getTrackFormat(t)
-                opts += Opt((if (g.isTrackSelected(t)) "● " else "   ") + "Subtitles: " + (f.label ?: f.language ?: "Track ${t + 1}")) {
+                opts += Opt((if (g.isTrackSelected(t)) "● " else "   ") + "Ondertitels: " + (f.label ?: f.language ?: "Spoor ${t + 1}")) {
                     p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                         .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, t)).build()
                 }
             }
         }
-        if (text.isEmpty()) opts += Opt("   No subtitles or captions in this stream") {}
+        if (text.isEmpty()) opts += Opt("   Geen ondertitels in deze stream") {}
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Audio and subtitles")
+            .setTitle("Geluid en ondertitels")
             .setItems(opts.map { it.label }.toTypedArray()) { _, i -> opts[i].apply() }
             .show()
     }
@@ -365,16 +365,16 @@ class PlayerActivity : Activity() {
 
         fun bindChannel(ch: Channel, total: Int, i: Int) {
             title.text = listOfNotNull(ch.number, ch.name).joinToString("   ")
-            position.text = "${i + 1} of $total · ${ch.streams.getOrNull(streamIndex)?.sourceName ?: ""}"
-            now.text = if (ch.epgIds.isEmpty()) "No guide information" else ""
+            position.text = "${i + 1} van $total · ${ch.streams.getOrNull(streamIndex)?.sourceName ?: ""}"
+            now.text = if (ch.epgIds.isEmpty()) "Geen gidsinformatie" else ""
             next.text = ""; note.text = ""
         }
 
-        fun setSource(name: String, i: Int, total: Int) { position.text = "${i + 1} of $total · $name" }
+        fun setSource(name: String, i: Int, total: Int) { position.text = "${i + 1} van $total · $name" }
 
         fun bindProgrammes(cur: Programme?, nx: Programme?) {
-            if (cur != null) now.text = "Now  ${Ui.time(context, cur.start)} – ${Ui.time(context, cur.stop)}   ${cur.title}"
-            if (nx != null) next.text = "Next  ${Ui.time(context, nx.start)}   ${nx.title}"
+            if (cur != null) now.text = "Nu  ${Ui.time(context, cur.start)} – ${Ui.time(context, cur.stop)}   ${cur.title}"
+            if (nx != null) next.text = "Straks  ${Ui.time(context, nx.start)}   ${nx.title}"
         }
 
         fun show() { alpha = 1f; main.removeCallbacks(hide); main.postDelayed(hide, 5000) }

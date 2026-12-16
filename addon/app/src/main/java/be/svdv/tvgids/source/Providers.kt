@@ -54,11 +54,11 @@ object Providers {
     }
 
     private fun readPlaylist(url: String, cfg: SourceConfig): M3uParser.Result {
-        if (!M3uParser.isHttp(url.trim())) throw IOException("The address must start with http:// or https://")
+        if (!M3uParser.isHttp(url.trim())) throw IOException("Het adres moet beginnen met http:// of https://")
         val r = try {
             Http.open(url.trim(), PLAYLIST_MAX).bufferedReader(Charsets.UTF_8).use { M3uParser.parse(it, cfg.id, cfg.name) }
         } catch (e: Exception) { throw Http.friendly(e) }
-        if (!r.isPlaylist) throw IOException("That address did not return an M3U playlist")
+        if (!r.isPlaylist) throw IOException("Op dat adres staat geen M3U-afspeellijst")
         return r
     }
 }
