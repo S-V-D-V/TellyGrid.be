@@ -16,11 +16,14 @@ object ProviderRegistry {
         discoveryUris = listOf("https://www.vtmgo.be/vtmgo"),
     )
 
-    /** "goplay" matches both package names; a bare "play" would also match Google Play's own apps. */
+    /**
+     * be.goplay.app.tv is the Android TV app. be.goplay.app is the phone app, which has no TV
+     * launcher. "goplay" matches both. A bare "play" would also match Google Play's own apps.
+     */
     val play = ProviderApp(
         id = ProviderId.PLAY,
         displayName = "Play",
-        packageCandidates = listOf("be.goplay.app", "be.goplay.app.tv"),
+        packageCandidates = listOf("be.goplay.app.tv", "be.goplay.app"),
         discoveryTerms = listOf("goplay"),
         discoveryUris = listOf("https://www.play.tv/"),
     )

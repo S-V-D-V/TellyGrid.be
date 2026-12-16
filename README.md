@@ -13,23 +13,27 @@ Dit is de Vlaamse variant van [lozza/TellyGrid](https://github.com/lozza/TellyGr
 
 ## Zenders
 
-| Nr. | Zender | App | Wat opent |
+| Nr. | Zender | App | Link die TellyGrid meestuurt |
 |---|---|---|---|
-| 1 | VTM | VTM GO | de app |
-| 2 | VRT 1 | VRT MAX | de livestream |
-| 3 | Play | Play | de livestream |
-| 4 | VRT Canvas | VRT MAX | de livestream |
-| 5 | VTM 2 | VTM GO | de app |
-| 6 | Play Fictie | Play | de livestream |
-| 7 | VTM 3 | VTM GO | de app |
-| 9 | VTM 4 | VTM GO | de app |
-| 11 | Play Actie | Play | de livestream |
-| 12 | Ketnet | VRT MAX | de livestream |
-| 14 | Play Crime | Play | de livestream |
-| 21 | Play Reality | Play | de app |
-| 23 | VTM Gold | VTM GO | de app |
+| 1 | VTM | VTM GO | geen |
+| 2 | VRT 1 | VRT MAX | www.vrt.be/vrtmax/livestream/video/vrt1/ |
+| 3 | Play | Play | www.play.tv/live-kijken/play |
+| 4 | VRT Canvas | VRT MAX | www.vrt.be/vrtmax/livestream/video/vrt-canvas/ |
+| 5 | VTM 2 | VTM GO | geen |
+| 6 | Play Fictie | Play | www.play.tv/live-kijken/play-fictie |
+| 7 | VTM 3 | VTM GO | geen |
+| 9 | VTM 4 | VTM GO | geen |
+| 11 | Play Actie | Play | www.play.tv/live-kijken/play-actie |
+| 12 | Ketnet | VRT MAX | www.vrt.be/vrtmax/livestream/video/ketnet/ |
+| 14 | Play Crime | Play | www.play.tv/live-kijken/play-crime |
+| 21 | Play Reality | Play | geen |
+| 23 | VTM Gold | VTM GO | geen |
 
-De nummers zijn die van Telenet. Bij "de livestream" geeft TellyGrid de app een link naar de zender op www.vrt.be of www.play.tv. Aanvaardt de app die link niet, dan opent ze op haar startscherm. VTM GO heeft geen geverifieerde links, en play.tv heeft geen livepagina voor Play Reality. Die zenders openen daarom de app zelf.
+De nummers zijn die van Telenet. TellyGrid stuurt een link enkel naar een app die zegt dat ze die link kan openen. Anders opent de app op haar startscherm. Wat de tv-apps claimen, is gemeten in hun APK's:
+
+- VRT MAX (`be.vrt.vrtnu`) claimt `https://www.vrt.be/vrtmax/livestream/`. De VRT-zenders openen dus vermoedelijk live.
+- De tv-app van Play is `be.goplay.app.tv`. Die claimt `www.goplay.be` en niet `www.play.tv`. De Play-zenders openen dus vermoedelijk op het startscherm, tot een link op `www.goplay.be` op een toestel werkt.
+- VTM GO (`be.vmma.vtm.zenderapp`) claimt `vtmgo://` en `https://link.vtmgo.be/vtmgo`, maar het formaat van een livelink is niet bekend. De VTM-zenders openen daarom de app zelf. play.tv heeft geen livepagina voor Play Reality.
 
 ## Gids
 

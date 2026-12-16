@@ -43,9 +43,11 @@ object ChannelCatalog {
     )
 
     /**
-     * www.vrt.be and www.play.tv verify their apps in assetlinks.json, so those live pages can
-     * open the channel in the app. VTM GO has no assetlinks.json and play.tv has no live page
-     * for Play Reality: those channels open the app itself.
+     * VRT MAX's TV app claims www.vrt.be/vrtmax/livestream/ (measured in its APK). Play's TV app
+     * claims www.goplay.be instead of www.play.tv, so these play.tv links probably open Play's home
+     * screen: AppHandoffLauncher only sends a link to an app that claims it. A www.goplay.be live
+     * link is still untested (docs/dev/toesteltest.md). VTM GO's live link format is unknown and
+     * play.tv has no live page for Play Reality, so those channels open the app itself.
      */
     val channels = listOf(
         channel("vtm", "VTM.be", 1, "VTM", VTM, ProviderRegistry.vtmGo),

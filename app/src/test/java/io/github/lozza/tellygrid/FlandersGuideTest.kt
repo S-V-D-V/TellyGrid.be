@@ -120,7 +120,7 @@ class FlandersGuideTest {
     fun `each provider recognises its own app and not Google Play's apps`() {
         val vrtMax = InstalledTvApp("be.vrt.vrtnu", "VRT MAX")
         val vtmGo = InstalledTvApp("be.vmma.vtm.zenderapp", "VTM GO")
-        val play = InstalledTvApp("be.goplay.app", "Play")
+        val play = InstalledTvApp("be.goplay.app.tv", "Play")
         val installed = listOf(
             vrtMax,
             vtmGo,
