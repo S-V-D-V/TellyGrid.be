@@ -2,7 +2,7 @@
 
 Vlaamse variant van [TellyGrid](https://github.com/lozza/TellyGrid): een Android TV / Google TV-app met een tv-gids (tijdraster) voor VRT, VTM en Play, die elke zender opent in de officiële app (VRT MAX, VTM GO, Play). De app levert zelf geen streams.
 
-Deze repo is een fork: `origin` = https://github.com/S-V-D-V/TellyGrid.be, `upstream` = https://github.com/lozza/TellyGrid. Het Vlaamse werk gebeurt op branch `vlaanderen`.
+Deze repo is een fork: `origin` = https://github.com/S-V-D-V/TellyGrid.be, `upstream` = https://github.com/lozza/TellyGrid. Twee sporen: de TellyGrid-fork (`app/`, branch `vlaanderen-app`) en de CleanYourTV-add-on "Vlaamse TV-gids" (`addon/`, op basis van TV Hub, MIT, branch `cyt-addon`). Alles samen staat op `integratie`. De aanbeveling is de add-on, want Steve gebruikt CleanYourTV als launcher.
 
 Start bij `docs/dev/START-HIER.md`.
 
@@ -11,7 +11,8 @@ Start bij `docs/dev/START-HIER.md`.
 - Gebruik pstack (`pstack:poteto-mode` als ingang). Onderzoek gaat naar Gemini (agy), zie `~/.claude/pstack-models.md`.
 - De pstack-runner beperkt agy tot `view_file`, dus zonder web, en kent Mistral niet. Voor onderzoek met volledige toegang: `ask-gemini [-C map] [-o uit.md] "prompt"` en `ask-mistral [-C map] [-o uit.md] "prompt"` (in `~/.local/bin`).
 - Onderzoeksverslagen staan in `docs/research/`, ontwikkelnotities in `docs/dev/`.
-- Lokaal staat geen Android SDK. Bouwen en testen gebeurt in GitHub Actions (`Android APK`-workflow, draait op elke PR en via `gh workflow run`).
+- Lokaal staat geen Android SDK, en Steve wil die niet laten installeren. Bouwen en testen gebeurt in GitHub Actions: `Android APK` (app/) en `Add-on APK` (addon/), via `gh workflow run <naam> --repo S-V-D-V/TellyGrid.be --ref <branch>`.
+- Deeplinks van de apps: zie `docs/research/apk-analyse/2026-12-16-deeplinks.md`. Analyseer APK's met de scripts in die map. Die lezen ook `<activity-alias>`.
 
 ## Belangrijke feiten
 
@@ -25,4 +26,5 @@ Start bij `docs/dev/START-HIER.md`.
 ## Bouwen
 
 - Gids lokaal: `scripts/update-guide.sh` → `build/guide.xml`, gefilterd tot de zenders in `epg/flanders.channels.xml`. Het script faalt als een zender geen programma's heeft.
-- App: `gh workflow run "Android APK" --repo S-V-D-V/TellyGrid.be --ref vlaanderen`, daarna `gh run download` voor de APK. Lokaal: JDK 17 + Android SDK 35, `./gradlew test assembleDebug`.
+- App/add-on: `gh workflow run "Android APK"` of `"Add-on APK"` op de gewenste branch, daarna `gh run download --repo S-V-D-V/TellyGrid.be -n TellyGrid-debug` of `-n vlaamse-tv-gids-debug`.
+- Zenderlijst van de add-on: `addon/lineup/flanders.tsv` → `addon/lineup/make_m3u.py` → `flanders.m3u`. CI faalt bij afwijking.
