@@ -14,9 +14,9 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
- * Channel logos named by the playlist, bundled or fetched on demand, downscaled, and cached in memory and in
- * the cache directory (which Android may clear). Three threads, a small memory share: budget TVs
- * have 1 GB of RAM.
+ * Channel logos named by the playlist, bundled or fetched on demand, downscaled, and cached in
+ * memory and in the cache directory (which Android may clear). Three threads, a small memory
+ * share: budget TVs have 1 GB of RAM.
  */
 class LogoLoader(context: Context) {
     private val assets = context.assets

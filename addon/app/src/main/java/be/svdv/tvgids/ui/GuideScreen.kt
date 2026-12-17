@@ -26,7 +26,6 @@ class GuideScreen(host: MainActivity) : Screen(host) {
     private var category = "Alles"
     private var shown: List<Channel> = emptyList()
 
-    // No page title: the rail names the page, and the grid gets the room.
     override val view: View = Ui.vertical(ctx, 10).apply {
         addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(dp(4), dp(4), dp(4), dp(4)); addView(chips) })
         val frame = FrameLayout(ctx)

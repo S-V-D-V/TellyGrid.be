@@ -94,7 +94,7 @@ object M3uParser {
     }
 
     /** A logo on the web, or one bundled in the app (the Flemish list names those, see lineup/make_m3u.py). */
-    fun isLogo(s: String) = isHttp(s) || (s.startsWith(ASSET_LOGO) && s.length > ASSET_LOGO.length && ".." !in s)
+    fun isLogo(s: String) = isHttp(s) || s.startsWith(ASSET_LOGO)
 
     fun isHttp(s: String): Boolean {
         val l = s.lowercase()
