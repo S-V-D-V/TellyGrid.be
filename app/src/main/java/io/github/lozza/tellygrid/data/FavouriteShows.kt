@@ -3,7 +3,7 @@ package io.github.lozza.tellygrid.data
 import java.time.Instant
 
 /** Where a favourite came from, which decides how it is opened again later. */
-enum class FavouriteSource { APP, BBC_IPLAYER, GUIDE }
+enum class FavouriteSource { APP, GUIDE }
 
 /**
  * A show the viewer saved to Favourites, like Sky/Virgin's "record" button. Everything
@@ -20,8 +20,6 @@ data class FavouriteShow(
     /** APP: the app that published the programme and its launch intent. */
     val packageName: String? = null,
     val intentUri: String? = null,
-    /** BBC_IPLAYER: the BBC episode id it was saved from. */
-    val bbcEpisodeId: String? = null,
     /** GUIDE: the channel it was saved from. Any later airing of the same title matches. */
     val channelId: String? = null,
     val channelName: String? = null,
@@ -33,7 +31,6 @@ internal fun normaliseShowTitle(title: String): String =
     title.lowercase().filter { it.isLetterOrDigit() }
 
 fun favouriteKeyForApp(packageName: String, title: String) = "app|$packageName|${normaliseShowTitle(title)}"
-fun favouriteKeyForBbc(title: String) = "bbc|${normaliseShowTitle(title)}"
 fun favouriteKeyForGuide(title: String) = "guide|${normaliseShowTitle(title)}"
 
 fun TvPublishedProgramme.asFavourite(appLabel: String) = FavouriteShow(
@@ -44,15 +41,6 @@ fun TvPublishedProgramme.asFavourite(appLabel: String) = FavouriteShow(
     artworkUri = artworkUri,
     packageName = packageName,
     intentUri = intentUri,
-)
-
-fun BbcIplayerEpisode.asFavourite() = FavouriteShow(
-    key = favouriteKeyForBbc(title),
-    source = FavouriteSource.BBC_IPLAYER,
-    title = title,
-    subtitle = "BBC iPlayer",
-    artworkUri = artworkUri,
-    bbcEpisodeId = id,
 )
 
 fun Programme.asFavourite(channel: GuideChannel) = FavouriteShow(
@@ -101,7 +89,8 @@ internal fun encodeFavouriteShow(show: FavouriteShow): String = listOf(
     show.artworkUri.orEmpty(),
     show.packageName.orEmpty(),
     show.intentUri.orEmpty(),
-    show.bbcEpisodeId.orEmpty(),
+    // Unused slot (the UK build's BBC episode id), kept so saved records keep their layout.
+    "",
     show.channelId.orEmpty(),
     show.channelName.orEmpty(),
     show.addedAtMillis.toString(),
@@ -123,7 +112,6 @@ internal fun decodeFavouriteShow(value: String): FavouriteShow? {
         artworkUri = fields[5].ifBlank { null },
         packageName = fields[6].ifBlank { null },
         intentUri = fields[7].ifBlank { null },
-        bbcEpisodeId = fields[8].ifBlank { null },
         channelId = fields[9].ifBlank { null },
         channelName = fields[10].ifBlank { null },
         addedAtMillis = fields[11].toLongOrNull() ?: 0L,

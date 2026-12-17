@@ -104,7 +104,7 @@ fun ProviderSetupScreen(
         )
         Text(
             if (editing == null) "Match each service to the app supplied with this TV. Press Back when finished."
-            else "Automatic is recommended. Choose a specific app if your Freeview Play version is not detected.",
+            else "Automatic is recommended. Choose a specific app if yours is not detected.",
             color = Color(0xFFCDBFDB),
             fontSize = 13.sp,
         )

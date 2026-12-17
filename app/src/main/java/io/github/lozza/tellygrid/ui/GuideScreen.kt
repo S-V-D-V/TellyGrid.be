@@ -73,6 +73,7 @@ import io.github.lozza.tellygrid.data.sevenDayGuideDates
 import io.github.lozza.tellygrid.data.sameProgramme
 import io.github.lozza.tellygrid.data.PlaybackTarget
 import io.github.lozza.tellygrid.data.Programme
+import io.github.lozza.tellygrid.data.ProviderRegistry
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -507,7 +508,7 @@ private fun GuideHeader(
             ProgrammeArtwork(
                 imageUri = programme?.imageUri,
                 accent = Signal,
-                action = actionLabel(channel, programme),
+                action = actionLabel(channel),
             )
         }
     }
@@ -952,11 +953,9 @@ private fun HeaderButton(text: String, onClick: () -> Unit) {
     )
 }
 
-private fun actionLabel(channel: GuideChannel?, programme: Programme?): String = when (val target = channel?.playback) {
+private fun actionLabel(channel: GuideChannel?): String = when (val target = channel?.playback) {
     is PlaybackTarget.ProviderHandoff -> when {
-        programme?.contentUri != null -> "OPEN EPISODE  ›"
         target.channelUri != null -> "WATCH LIVE  ›"
-        target.terrestrialLcn != null -> "WATCH LIVE  ›"
         else -> "OPEN ${target.provider.displayName.uppercase()}  ›"
     }
     is PlaybackTarget.LicensedStream -> "WATCH  ›"
@@ -976,33 +975,20 @@ private val GuideFilter.compactLabel: String
     get() = when (this) {
         GuideFilter.ALL -> "ALL"
         GuideFilter.FAVOURITES -> "FAV"
-        GuideFilter.FREEVIEW -> "TV"
-        GuideFilter.FAST -> "PLUTO TV"
+        GuideFilter.VRT -> "VRT"
+        GuideFilter.VTM -> "VTM"
+        GuideFilter.PLAY -> "PLAY"
         GuideFilter.TIVIMATE -> "TIVI"
         GuideFilter.ENTERTAINMENT -> "ENT"
-        GuideFilter.MOVIES -> "FILMS"
-        GuideFilter.SPORT -> "SPORT"
         GuideFilter.KIDS -> "KIDS"
-        GuideFilter.NEWS -> "NEWS"
         GuideFilter.DOCUMENTARY -> "DOCS"
     }
 
 private val GuideSettings.headerFilterLabel: String
     get() {
         val category = filter.compactLabel.takeUnless { filter == GuideFilter.ALL }
-        val provider = providerFilter?.let {
-            when (it.name) {
-                "BBC_IPLAYER" -> "BBC"
-                "ITVX" -> "ITVX"
-                "CHANNEL_4" -> "C4"
-                "FIVE" -> "5"
-                "U" -> "U"
-                "NOW" -> "NOW"
-                "DISCOVERY_PLUS" -> "D+"
-                "HBO_MAX" -> "HBO"
-                "PLUTO_TV" -> "PLUTO"
-                else -> "APP"
-            }
+        val provider = providerFilter?.let { id ->
+            ProviderRegistry.all.firstOrNull { it.id == id }?.displayName?.uppercase() ?: "APP"
         }
         return listOfNotNull(category, provider).joinToString("/").ifBlank { "FILTER" }
     }

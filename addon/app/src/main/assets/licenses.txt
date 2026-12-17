@@ -1,0 +1,35 @@
+Vlaamse TV-gids is gebaseerd op TV Hub van maxhayim, een add-on voor CleanYourTV, onder de MIT-licentie (de volledige tekst staat onderaan). De app heeft geen reclame, geen account, geen tracking en geen telemetrie, en levert zelf geen zenders of streams.
+
+Software van derden in deze app, allemaal onder de Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
+
+- AndroidX Media3 (ExoPlayer, HLS, UI), Copyright The Android Open Source Project
+- AndroidX RecyclerView, Annotation and Core, Copyright The Android Open Source Project
+- Kotlin standard library and kotlinx.coroutines, Copyright JetBrains s.r.o. and Kotlin contributors
+
+Niet inbegrepen: geen code van OpenTV (GPL-3.0), Dispatcharr (AGPL-3.0) of Kodi (GPL-2.0). De app leest van Dispatcharr alleen de gedocumenteerde adressen voor zenderlijst en gids, en van HDHomeRun-tuners alleen hun lokale HTTP-interface.
+
+Namen zoals VRT MAX, VTM GO, Play, Pluto TV, Tubi, Plex, Kodi, HDHomeRun en Dispatcharr zijn van hun eigenaars. Ze staan hier alleen om te zeggen welke apps en toestellen deze app kan openen of lezen. Deze app is niet verbonden met hen, noch met CleanYourTV of TV Hub.
+
+TV Hub
+
+MIT License
+
+Copyright (c) 2026 maxhayim
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

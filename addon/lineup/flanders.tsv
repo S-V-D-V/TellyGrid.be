@@ -1,0 +1,19 @@
+tvg_id	number	name	group	app	link	status
+VTM.be	1	VTM	VTM	be.vmma.vtm.zenderapp		home
+VRT1.be	2	VRT 1	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/vrt1/	proven
+Play.be	3	Play	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play4	inferred
+Play.be	3	Play	Play	be.goplay.app	https://www.play.tv/live-kijken/play	proven
+CANVAS.be	4	VRT Canvas	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/vrt-canvas/	proven
+VTM2.be	5	VTM 2	VTM	be.vmma.vtm.zenderapp		home
+PlayFictie.be	6	Play Fictie	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play5	inferred
+PlayFictie.be	6	Play Fictie	Play	be.goplay.app	https://www.play.tv/live-kijken/play-fictie	proven
+VTM3.be	7	VTM 3	VTM	be.vmma.vtm.zenderapp		home
+VTM4.be	9	VTM 4	VTM	be.vmma.vtm.zenderapp		home
+PlayActie.be	11	Play Actie	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play6	inferred
+PlayActie.be	11	Play Actie	Play	be.goplay.app	https://www.play.tv/live-kijken/play-actie	proven
+Ketnet.be	12	Ketnet	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/ketnet/	proven
+PlayCrime.be	14	Play Crime	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play-crime	inferred
+PlayCrime.be	14	Play Crime	Play	be.goplay.app	https://www.play.tv/live-kijken/play-crime	proven
+PlayReality.be	21	Play Reality	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play7	inferred
+PlayReality.be	21	Play Reality	Play	be.goplay.app		home
+VTMGold.be	23	VTM Gold	VTM	be.vmma.vtm.zenderapp		home

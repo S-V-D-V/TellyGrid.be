@@ -78,7 +78,7 @@ fun ProgrammeDetailsScreen(
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            DetailAction(label = detailWatchLabel(channel, programme), primary = true, initialFocus = true, onClick = onWatch)
+            DetailAction(label = detailWatchLabel(channel), primary = true, initialFocus = true, onClick = onWatch)
             // The "record" option: saves this show (any airing of it) to the Favourites tab.
             DetailAction(label = if (isFavouriteShow) "REMOVE FROM FAVOURITES" else "● ADD TO FAVOURITES", onClick = onToggleFavouriteShow)
             DetailAction(label = if (isFavourite) "UNFAVOURITE CHANNEL" else "FAVOURITE CHANNEL", onClick = onToggleFavourite)
@@ -93,7 +93,7 @@ fun ProgrammeDetailsScreen(
         }
         Spacer(Modifier.weight(1f))
         Text(
-            detailAvailability(channel, programme), color = Color(0xFFCDBFDB), fontSize = 13.sp,
+            detailAvailability(channel), color = Color(0xFFCDBFDB), fontSize = 13.sp,
             modifier = Modifier.fillMaxWidth(0.76f),
         )
         if (canRemind) {
@@ -132,10 +132,9 @@ private fun DetailAction(label: String, primary: Boolean = false, initialFocus: 
     )
 }
 
-private fun detailWatchLabel(channel: GuideChannel, programme: Programme): String = when (val target = channel.playback) {
+private fun detailWatchLabel(channel: GuideChannel): String = when (val target = channel.playback) {
     is PlaybackTarget.ProviderHandoff -> when {
-        programme.contentUri != null -> "OPEN EPISODE"
-        target.terrestrialLcn != null -> "WATCH LIVE"
+        target.channelUri != null -> "WATCH LIVE"
         else -> "OPEN ${target.provider.displayName.uppercase()}"
     }
     is PlaybackTarget.LicensedStream -> "WATCH"
@@ -143,10 +142,9 @@ private fun detailWatchLabel(channel: GuideChannel, programme: Programme): Strin
     is PlaybackTarget.Unavailable -> "UNAVAILABLE"
 }
 
-private fun detailAvailability(channel: GuideChannel, programme: Programme): String = when (val target = channel.playback) {
+private fun detailAvailability(channel: GuideChannel): String = when (val target = channel.playback) {
     is PlaybackTarget.ProviderHandoff -> when {
-        programme.contentUri != null -> "TellyGrid has a provider-owned programme link. Playback and sign-in remain in ${target.provider.displayName}."
-        target.terrestrialLcn != null -> "This channel may use the local TV tuner on compatible televisions; otherwise TellyGrid opens ${target.provider.displayName}."
+        target.channelUri != null -> "TellyGrid sends ${target.provider.displayName} a link to this channel. If ${target.provider.displayName} on this TV can't open it, the app opens at its home screen."
         else -> "TellyGrid opens the installed ${target.provider.displayName} app. A channel-specific route has not yet been verified on this TV."
     }
     is PlaybackTarget.LicensedStream -> "Licensed in-app playback."

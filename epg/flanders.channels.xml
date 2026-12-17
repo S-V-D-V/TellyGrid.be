@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vlaamse zenders uit https://www.open-epg.com/files/belgium.xml.gz.
+     id = kanaal-id in open-epg, de tekst = weergavenaam in de app.
+     Play Kerst (PlayKerst.be) zendt in december hetzelfde uit als Play Reality en is weggelaten. -->
+<channels>
+  <channel id="VRT1.be">VRT 1</channel>
+  <channel id="CANVAS.be">VRT Canvas</channel>
+  <channel id="Ketnet.be">Ketnet</channel>
+  <channel id="VTM.be">VTM</channel>
+  <channel id="VTM2.be">VTM 2</channel>
+  <channel id="VTM3.be">VTM 3</channel>
+  <channel id="VTM4.be">VTM 4</channel>
+  <channel id="VTMGold.be">VTM Gold</channel>
+  <channel id="Play.be">Play</channel>
+  <channel id="PlayFictie.be">Play Fictie</channel>
+  <channel id="PlayActie.be">Play Actie</channel>
+  <channel id="PlayReality.be">Play Reality</channel>
+  <channel id="PlayCrime.be">Play Crime</channel>
+</channels>

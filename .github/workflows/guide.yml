@@ -2,14 +2,9 @@ name: Update live guide
 
 on:
   schedule:
-    - cron: "17 */12 * * *"
+    # 20:05 CET, after open-epg's evening refresh. open-epg allows one download per day.
+    - cron: "5 19 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "epg/**"
-      - "pages/**"
-      - ".github/workflows/guide.yml"
 
 permissions:
   contents: read
@@ -27,41 +22,44 @@ jobs:
       - name: Check out TellyGrid
         uses: actions/checkout@v6
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - name: Pick today's date in Brussels
+        id: today
+        run: echo "date=$(TZ=Europe/Brussels date +%F)" >> "$GITHUB_OUTPUT"
+
+      # A manual run or a re-run on the same day reuses today's download.
+      - name: Reuse today's download
+        id: download-cache
+        uses: actions/cache/restore@v4
         with:
-          node-version: "24"
+          path: ${{ runner.temp }}/open-epg
+          key: open-epg-belgium-${{ steps.today.outputs.date }}
 
-      - name: Fetch the pinned EPG generator
-        env:
-          EPG_REVISION: a96fc01e5c93cb57abc229d77e83e240dcdd20dc
+      - name: Download the Belgian guide from open-epg
+        if: steps.download-cache.outputs.cache-hit != 'true'
         run: |
-          git init "$RUNNER_TEMP/iptv-org-epg"
-          git -C "$RUNNER_TEMP/iptv-org-epg" remote add origin https://github.com/iptv-org/epg.git
-          git -C "$RUNNER_TEMP/iptv-org-epg" fetch --depth 1 origin "$EPG_REVISION"
-          git -C "$RUNNER_TEMP/iptv-org-epg" checkout --detach FETCH_HEAD
+          mkdir -p "$RUNNER_TEMP/open-epg"
+          curl -fsS -A "TellyGrid.be (https://github.com/S-V-D-V)" \
+            -o "$RUNNER_TEMP/open-epg/belgium.xml.gz" \
+            https://www.open-epg.com/files/belgium.xml.gz
 
-      - name: Install generator dependencies
-        run: npm --prefix "$RUNNER_TEMP/iptv-org-epg" ci
+      - name: Remember today's download
+        if: steps.download-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/open-epg
+          key: ${{ steps.download-cache.outputs.cache-primary-key }}
 
-      - name: Generate the two-day Sky UK guide
+      # Fails when a channel has no programmes, so yesterday's guide stays published.
+      - name: Filter to the Flemish channels
         run: |
           mkdir -p "$RUNNER_TEMP/tellygrid-pages"
           cp pages/index.html "$RUNNER_TEMP/tellygrid-pages/index.html"
-          npm --prefix "$RUNNER_TEMP/iptv-org-epg" run grab -- \
-            --channels="$GITHUB_WORKSPACE/epg/sky-uk.channels.xml" \
-            --output="$RUNNER_TEMP/tellygrid-pages/sky-guide.xml" \
-            --days=2 \
-            --maxConnections=4
-          npm --prefix "$RUNNER_TEMP/iptv-org-epg" run grab -- \
-            --channels="$GITHUB_WORKSPACE/epg/pluto-uk.channels.xml" \
-            --output="$RUNNER_TEMP/tellygrid-pages/pluto-guide.xml" \
-            --days=2 \
-            --maxConnections=4
-          node "$GITHUB_WORKSPACE/scripts/merge-xmltv.mjs" \
-            "$RUNNER_TEMP/tellygrid-pages/guide.xml" \
-            "$RUNNER_TEMP/tellygrid-pages/sky-guide.xml" \
-            "$RUNNER_TEMP/tellygrid-pages/pluto-guide.xml"
+          # Channel list for the CleanYourTV add-on, next to the guide it names.
+          cp addon/lineup/flanders.m3u "$RUNNER_TEMP/tellygrid-pages/flanders.m3u"
+          python3 scripts/filter-guide.py \
+            epg/flanders.channels.xml \
+            "$RUNNER_TEMP/open-epg/belgium.xml.gz" \
+            "$RUNNER_TEMP/tellygrid-pages/guide.xml"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

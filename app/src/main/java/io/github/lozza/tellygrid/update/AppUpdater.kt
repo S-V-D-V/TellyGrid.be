@@ -33,14 +33,15 @@ sealed interface AppUpdateState {
 }
 
 /**
- * In-app updates from GitHub Releases on lozza/TellyGrid.
+ * In-app updates from GitHub Releases on S-V-D-V/TellyGrid.be. Upstream lozza/TellyGrid ships the
+ * UK app under another application id, so it is never an update for this one.
  *
  * Android only installs an update over the existing app when both APKs are signed with the
  * same key, so release APKs must keep being built with the same keystore as earlier releases.
  */
 object AppUpdater {
-    const val RELEASES_API = "https://api.github.com/repos/lozza/TellyGrid/releases?per_page=20"
-    const val RELEASES_PAGE = "https://github.com/lozza/TellyGrid/releases"
+    const val RELEASES_API = "https://api.github.com/repos/S-V-D-V/TellyGrid.be/releases?per_page=20"
+    const val RELEASES_PAGE = "https://github.com/S-V-D-V/TellyGrid.be/releases"
     private const val PREFS = "app_updates"
     private const val KEY_LAST_CHECK = "last_check_ms"
     private const val KEY_NOTIFIED_VERSION = "notified_version"

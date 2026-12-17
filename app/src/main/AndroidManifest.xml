@@ -32,12 +32,6 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data
-                android:mimeType="vnd.android.cursor.item/channel"
-                android:scheme="content" />
-        </intent>
         <!-- Routes into the TV's Accessibility settings for the Home override setup screen. -->
         <intent>
             <action android:name="android.settings.ACCESSIBILITY_TV_OEM_LINK" />
@@ -48,22 +42,10 @@
         <intent>
             <action android:name="android.settings.SETTINGS" />
         </intent>
-        <package android:name="uk.co.freeview.bbc" />
-        <package android:name="uk.co.freeview.itv" />
-        <package android:name="uk.co.freeview.ch4_vod" />
-        <package android:name="uk.co.freeview.ch5" />
-        <package android:name="bbc.iplayer.android" />
-        <package android:name="com.nvidia.bbciplayer" />
-        <package android:name="air.ITVMobilePlayer" />
-        <package android:name="com.channel4.ondemand" />
-        <package android:name="com.channel5.my5" />
-        <package android:name="com.mobileiq.demand5" />
-        <package android:name="com.bskyb.nowtv.beta" />
-        <package android:name="com.discovery.dplay" />
-        <package android:name="com.discovery.discoveryplus.mobile" />
-        <package android:name="com.wbd.stream" />
-        <package android:name="uk.co.freeview.uktv" />
-        <package android:name="tv.pluto.android" />
+        <package android:name="be.vrt.vrtnu" />
+        <package android:name="be.vmma.vtm.zenderapp" />
+        <package android:name="be.goplay.app" />
+        <package android:name="be.goplay.app.tv" />
     </queries>
 
     <application

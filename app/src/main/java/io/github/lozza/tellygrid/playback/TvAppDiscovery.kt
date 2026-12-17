@@ -11,6 +11,12 @@ data class InstalledTvApp(
     val label: String,
 )
 
+/** True when the app's label or package name contains one of the provider's discovery terms. */
+fun ProviderApp.recognises(app: InstalledTvApp): Boolean {
+    val searchable = "${app.label} ${app.packageName}".lowercase()
+    return discoveryTerms.any { searchable.contains(it.lowercase()) }
+}
+
 class TvAppDiscovery(private val context: Context) {
     private val packageManager = context.packageManager
 
@@ -36,10 +42,7 @@ class TvAppDiscovery(private val context: Context) {
     fun suggestedApps(provider: ProviderApp): List<InstalledTvApp> {
         val apps = (installedApps() + provider.discoveryUris.flatMap(::appsHandlingUri))
             .distinctBy { it.packageName }
-        return apps.filter { app ->
-            val searchable = "${app.label} ${app.packageName}".lowercase()
-            provider.discoveryTerms.any { searchable.contains(it.lowercase()) }
-        }
+        return apps.filter { provider.recognises(it) }
     }
 
     @Suppress("DEPRECATION")

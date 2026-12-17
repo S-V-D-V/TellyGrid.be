@@ -26,16 +26,12 @@ private val Context.guideDataStore by preferencesDataStore(name = "tellygrid_gui
 enum class GuideFilter(val label: String) {
     ALL("ALL CHANNELS"),
     FAVOURITES("FAVOURITES"),
-    FREEVIEW("FREEVIEW"),
-    // Persist the stable FAST enum name, but describe the currently curated
-    // provider instead of exposing opaque implementation jargon.
-    FAST("PLUTO TV"),
+    VRT("VRT"),
+    VTM("VTM"),
+    PLAY("PLAY"),
     TIVIMATE("TIVIMATE"),
     ENTERTAINMENT("ENTERTAINMENT"),
-    MOVIES("MOVIES"),
-    SPORT("SPORT"),
     KIDS("KIDS"),
-    NEWS("NEWS"),
     DOCUMENTARY("DOCUMENTARY"),
 }
 
@@ -374,32 +370,23 @@ internal fun GuideReminder.sameProgramme(other: GuideReminder): Boolean =
 fun List<GuideChannel>.forGuideSettings(settings: GuideSettings): List<GuideChannel> {
     val visible = filterNot { channel ->
         channel.id in settings.hiddenChannelIds ||
-            ((channel.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id?.let {
-                it in settings.disabledProviderIds
-            } == true)
+            channel.providerId()?.let { it in settings.disabledProviderIds } == true
     }
     val categoryFiltered = visible.filter { channel ->
         when (settings.filter) {
             GuideFilter.ALL -> true
             GuideFilter.FAVOURITES -> channel.id in settings.favouriteChannelIds
-            GuideFilter.FREEVIEW -> (channel.playback as? PlaybackTarget.ProviderHandoff)?.terrestrialLcn != null
-            // "PLUTO TV" is a provider view, not a genre. Pluto movie, sport
-            // and kids rows must still participate in the matching genre view.
-            GuideFilter.FAST ->
-                (channel.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == ProviderId.PLUTO_TV
+            GuideFilter.VRT -> channel.providerId() == ProviderId.VRT_MAX
+            GuideFilter.VTM -> channel.providerId() == ProviderId.VTM_GO
+            GuideFilter.PLAY -> channel.providerId() == ProviderId.PLAY
             GuideFilter.TIVIMATE -> channel.playback is PlaybackTarget.PublishedChannel
             GuideFilter.ENTERTAINMENT -> channel.category == GuideCategory.ENTERTAINMENT
-            GuideFilter.MOVIES -> channel.category == GuideCategory.MOVIES
-            GuideFilter.SPORT -> channel.category == GuideCategory.SPORT
             GuideFilter.KIDS -> channel.category == GuideCategory.KIDS
-            GuideFilter.NEWS -> channel.category == GuideCategory.NEWS
             GuideFilter.DOCUMENTARY -> channel.category == GuideCategory.DOCUMENTARY
         }
     }
     val filtered = settings.providerFilter?.let { selectedProvider ->
-        categoryFiltered.filter {
-            (it.playback as? PlaybackTarget.ProviderHandoff)?.provider?.id == selectedProvider
-        }
+        categoryFiltered.filter { it.providerId() == selectedProvider }
     } ?: categoryFiltered
     if (settings.channelOrder.isEmpty()) return filtered
     val orderIndex = settings.channelOrder.withIndex().associate { it.value to it.index }

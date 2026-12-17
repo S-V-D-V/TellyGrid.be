@@ -1,54 +1,98 @@
-# TellyGrid
+# TellyGrid.be
 
-TellyGrid is an Android TV and Google TV app for browsing UK TV listings and recommendations from your apps.
+TellyGrid.be is een Android TV- en Google TV-app met een tv-gids voor 13 Vlaamse zenders. Kies je een programma, dan opent de app de zender in VRT MAX, VTM GO of Play. De app speelt zelf geen streams af.
 
-## Download alpha 8.4
+Dit is de Vlaamse variant van [lozza/TellyGrid](https://github.com/lozza/TellyGrid), een Britse gids-app. De Britse bronnen (BBC, Sky, Pluto, Freeview) zijn eruit. Home met de aanbevelingen van je apps, favorieten, herinneringen, zoeken, TiviMate en de Home-knop blijven.
 
-[Download the APK](https://github.com/lozza/TellyGrid/releases/download/v0.8.4-alpha.8.4/TellyGrid-0.8.4-alpha.8.4.apk) · [Release notes](https://github.com/lozza/TellyGrid/releases/tag/v0.8.4-alpha.8.4)
+## Status
 
-You'll need Android TV or Google TV running Android 8 or later. This alpha changes how focus returns from the Guide's date strip to the programme grid, where pressing Down could crash the app.
+- Alpha. De app is nog niet op een toestel getest.
+- Elke build in GitHub Actions compileert de app en draait de unit tests. Die controleren de zenderlijst, de gidsparser, de zenderlinks en de filters.
+- Of een zender echt opent in VRT MAX, VTM GO of Play, kan enkel een tv aantonen. Volg daarvoor [de toesteltest](docs/dev/toesteltest.md).
+- GitHub Pages is nog niet ingesteld. Tot dan toont de app de gids die in de app zit. Die loopt tot 17 december 2026, daarna toont de app demodata.
 
-![TellyGrid Home on Android TV](docs/screenshots/home.png)
+## Zenders
 
-| Home rows | Guide |
-| --- | --- |
-| ![Watch next and app rows](docs/screenshots/home-rows.png) | ![TV guide](docs/screenshots/guide.png) |
-| **Apps** | **Settings** |
-| ![Installed apps](docs/screenshots/apps.png) | ![Settings](docs/screenshots/settings.png) |
+| Nr. | Zender | App | Link die TellyGrid meestuurt |
+|---|---|---|---|
+| 1 | VTM | VTM GO | geen |
+| 2 | VRT 1 | VRT MAX | www.vrt.be/vrtmax/livestream/video/vrt1/ |
+| 3 | Play | Play | www.play.tv/live-kijken/play |
+| 4 | VRT Canvas | VRT MAX | www.vrt.be/vrtmax/livestream/video/vrt-canvas/ |
+| 5 | VTM 2 | VTM GO | geen |
+| 6 | Play Fictie | Play | www.play.tv/live-kijken/play-fictie |
+| 7 | VTM 3 | VTM GO | geen |
+| 9 | VTM 4 | VTM GO | geen |
+| 11 | Play Actie | Play | www.play.tv/live-kijken/play-actie |
+| 12 | Ketnet | VRT MAX | www.vrt.be/vrtmax/livestream/video/ketnet/ |
+| 14 | Play Crime | Play | www.play.tv/live-kijken/play-crime |
+| 21 | Play Reality | Play | geen |
+| 23 | VTM Gold | VTM GO | geen |
 
-## What’s in the app
+De nummers zijn die van Telenet. TellyGrid stuurt een link enkel naar een app die zegt dat ze die link kan openen. Anders opent de app op haar startscherm. Wat de tv-apps claimen, is gemeten in hun APK's:
 
-- **Home and Watch Next** use recommendations and recent programmes that installed apps share with Android TV.
-- **Guide** shows UK listings. TellyGrid uses the TV tuner or a link to the provider app where the device and app support it. Some choices open the provider's home screen.
-- **Favourites** is a list of saved shows. In the Guide, look for **Add to Favourites** in the programme details.
+- VRT MAX (`be.vrt.vrtnu`) claimt `https://www.vrt.be/vrtmax/livestream/`. De VRT-zenders openen dus vermoedelijk live.
+- De tv-app van Play is `be.goplay.app.tv`. Die claimt `www.goplay.be` en niet `www.play.tv`. De Play-zenders openen dus vermoedelijk op het startscherm, tot een link op `www.goplay.be` op een toestel werkt.
+- VTM GO (`be.vmma.vtm.zenderapp`) claimt `vtmgo://` en `https://link.vtmgo.be/vtmgo`, maar het formaat van een livelink is niet bekend. De VTM-zenders openen daarom de app zelf. play.tv heeft geen livepagina voor Play Reality.
 
-The [alpha 8.4 source passed its GitHub build and tests](https://github.com/lozza/TellyGrid/actions/runs/44911565040). The hands-on Philips Android 11 Freeview Play checks were on earlier builds. Playback links, tuner support and remote shortcuts still need checking on the released 8.4 APK.
+## Gids
 
-## Setup
+De gids komt van [open-epg.com](https://www.open-epg.com) en bevat titels, beschrijvingen en uren. open-epg laat één download per dag toe. Een tv haalt de gids daarom nooit rechtstreeks bij open-epg.
 
-1. [Download the APK](https://github.com/lozza/TellyGrid/releases/latest) from Releases and open it on your TV or box to install it. Allow installs from the app you used to open the APK if Android asks.
-2. Open TellyGrid. If you want the remote's **Home** button to open TellyGrid, turn on **TellyGrid Home button override** in Accessibility. Choose **Skip for now** to keep using the TV's Home button as usual. You can return to this in **Settings → Home override**.
-3. To update from alpha 8 or later, go to **Settings → App updates** and follow Android's install prompt. If Android asks, allow **Install unknown apps** for TellyGrid. For an earlier build, download the APK from Releases and open it directly.
+1. De workflow `.github/workflows/guide.yml` draait elke dag om 19:05 UTC (20:05 CET). Hij downloadt `belgium.xml.gz` één keer, filtert die met `scripts/filter-guide.py` tot de zenders in `epg/flanders.channels.xml`, en zet `guide.xml` op https://s-v-d-v.github.io/TellyGrid.be/guide.xml.
+2. De app haalt de gids daar op en bewaart een kopie. Lukt dat niet, dan gebruikt ze de bewaarde kopie, daarna `app/src/main/assets/flanders-guide.xml`, en daarna demodata.
 
-On Android 13 or later, the Home override switch can turn itself straight back off after sideloading. In the TV's settings, open **Apps → TellyGrid**, use the **⋮** menu to choose **Allow restricted settings**, then try again. If your TV has no **⋮** menu and you already use ADB, run this from a connected computer:
+De workflow bewaart de download van vandaag in de Actions-cache. Start je de workflow een tweede keer op dezelfde dag, dan filtert hij die kopie opnieuw en downloadt hij niets.
+
+Zo zet je de gids eenmalig aan, nadat de workflow op `main` staat:
+
+1. Zet in **Settings → Pages** de bron op **GitHub Actions**.
+2. Zet in het tabblad **Actions** de workflow **Update live guide** aan. GitHub schakelt geplande workflows in een fork standaard uit.
+3. Start de workflow na 20:00 CET, of wacht op de geplande run.
+
+Lokaal schrijft `scripts/update-guide.sh` de gids naar `build/guide.xml`, met hoogstens één download per dag. Gebruik `--force` niet zonder reden. Om de gids in de app te vernieuwen, kopieer je `build/guide.xml` naar `app/src/main/assets/flanders-guide.xml`. `scripts/update-channel-logos.py` haalt de zenderlogo's op die in `ChannelLogoCatalog.kt` staan.
+
+## Bouwen
+
+Je hebt lokaal geen Android SDK nodig. GitHub Actions bouwt en test de app:
 
 ```sh
-adb shell appops set io.github.lozza.tellygrid ACCESS_RESTRICTED_SETTINGS allow
+gh workflow run "Android APK" --repo S-V-D-V/TellyGrid.be --ref vlaanderen-app
+gh run list --repo S-V-D-V/TellyGrid.be --branch vlaanderen-app --limit 1
+gh run watch <run-id> --repo S-V-D-V/TellyGrid.be --exit-status
+gh run download <run-id> --repo S-V-D-V/TellyGrid.be --name TellyGrid-debug
 ```
 
-## Known issues
+Met JDK 17 en Android SDK 35 kan het ook lokaal: `./gradlew test assembleDebug`.
 
-- **Plex artwork:** A Google TV Streamer user reports green tiles in place of Plex thumbnails. [Plex report](https://github.com/lozza/TellyGrid/issues/20)
+## Installeren met adb
 
-If you find a problem, include your TV or box model, Android version and TellyGrid version. [Report an issue](https://github.com/lozza/TellyGrid/issues)
+1. Zet op de tv de ontwikkelaarsopties en netwerkfoutopsporing aan.
+2. Verbind en installeer:
 
-## Build it yourself
+   ```sh
+   adb connect <ip-van-de-tv>:5555
+   adb install -r TellyGrid-debug.apk
+   ```
 
-Use JDK 17 and Android SDK 35.
+3. Installeer VRT MAX, VTM GO en Play uit de Play Store en meld je in elke app aan.
+4. Open TellyGrid. Wil je dat de Home-knop TellyGrid opent, zet dan **TellyGrid Home button override** aan bij Toegankelijkheid. Op Android 13 en later springt die schakelaar terug uit tot je dit uitvoert:
 
-```sh
-./gradlew test assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+   ```sh
+   adb shell appops set be.svdv.tellygrid ACCESS_RESTRICTED_SETTINGS allow
+   ```
 
-[Technical notes](docs/TECHNICAL.md) · [September 2026 development handoff](docs/HANDOFF-2026-09-27.md)
+Faalt `adb install -r` met `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, dan is de nieuwe build met een andere debugsleutel ondertekend. Verwijder dan eerst de oude versie met `adb uninstall be.svdv.tellygrid`. Je instellingen gaan daarbij verloren.
+
+De app heeft `be.svdv.tellygrid` als application id. Ze kan dus naast de Britse TellyGrid staan.
+
+## Licentie en rechten
+
+- Upstream lozza/TellyGrid heeft geen licentie. GitHub laat forken toe, maar de code hergebruiken of verspreiden mag niet zonder toestemming van de auteur. Verspreid geen APK's publiek zolang dat niet geregeld is.
+- De rechten op de gidsgegevens en de zenderlogo's zijn niet geregeld. Deze repository is publiek. De gids in de app, de logo's en de gids op GitHub Pages zijn dus voor iedereen zichtbaar.
+
+## Meer lezen
+
+- [Onderzoek naar zenders, gidsbronnen en apps](docs/research/2026-12-16-onderzoek.md)
+- [Toesteltest met adb](docs/dev/toesteltest.md)
+- `docs/TECHNICAL.md` en `docs/HANDOFF-2026-09-27.md` beschrijven de Britse app van upstream.
