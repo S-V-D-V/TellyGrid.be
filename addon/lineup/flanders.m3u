@@ -1,6 +1,6 @@
 #EXTM3U url-tvg="https://s-v-d-v.github.io/TellyGrid.be/guide.xml"
 #EXTINF:-1 tvg-id="VTM.be" tvg-chno="1" group-title="VTM" tvg-app="be.vmma.vtm.zenderapp",VTM
-app://be.vmma.vtm.zenderapp
+https://link.vtmgo.be/vtmgo/live-kijken/vtm
 #EXTINF:-1 tvg-id="VRT1.be" tvg-chno="2" group-title="VRT" tvg-app="be.vrt.vrtnu",VRT 1
 https://www.vrt.be/vrtmax/livestream/video/vrt1/
 #EXTINF:-1 tvg-id="Play.be" tvg-chno="3" group-title="Play" tvg-app="be.goplay.app.tv",Play
@@ -10,15 +10,15 @@ https://www.play.tv/live-kijken/play
 #EXTINF:-1 tvg-id="CANVAS.be" tvg-chno="4" group-title="VRT" tvg-app="be.vrt.vrtnu",VRT Canvas
 https://www.vrt.be/vrtmax/livestream/video/vrt-canvas/
 #EXTINF:-1 tvg-id="VTM2.be" tvg-chno="5" group-title="VTM" tvg-app="be.vmma.vtm.zenderapp",VTM 2
-app://be.vmma.vtm.zenderapp
+https://link.vtmgo.be/vtmgo/live-kijken/vtm2
 #EXTINF:-1 tvg-id="PlayFictie.be" tvg-chno="6" group-title="Play" tvg-app="be.goplay.app.tv",Play Fictie
 https://www.goplay.be/live-kijken/play5
 #EXTINF:-1 tvg-id="PlayFictie.be" tvg-chno="6" group-title="Play" tvg-app="be.goplay.app",Play Fictie
 https://www.play.tv/live-kijken/play-fictie
 #EXTINF:-1 tvg-id="VTM3.be" tvg-chno="7" group-title="VTM" tvg-app="be.vmma.vtm.zenderapp",VTM 3
-app://be.vmma.vtm.zenderapp
+https://link.vtmgo.be/vtmgo/live-kijken/vtm3
 #EXTINF:-1 tvg-id="VTM4.be" tvg-chno="9" group-title="VTM" tvg-app="be.vmma.vtm.zenderapp",VTM 4
-app://be.vmma.vtm.zenderapp
+https://link.vtmgo.be/vtmgo/live-kijken/vtm4
 #EXTINF:-1 tvg-id="PlayActie.be" tvg-chno="11" group-title="Play" tvg-app="be.goplay.app.tv",Play Actie
 https://www.goplay.be/live-kijken/play6
 #EXTINF:-1 tvg-id="PlayActie.be" tvg-chno="11" group-title="Play" tvg-app="be.goplay.app",Play Actie
@@ -34,4 +34,4 @@ https://www.goplay.be/live-kijken/play7
 #EXTINF:-1 tvg-id="PlayReality.be" tvg-chno="21" group-title="Play" tvg-app="be.goplay.app",Play Reality
 app://be.goplay.app
 #EXTINF:-1 tvg-id="VTMGold.be" tvg-chno="23" group-title="VTM" tvg-app="be.vmma.vtm.zenderapp",VTM Gold
-app://be.vmma.vtm.zenderapp
+https://link.vtmgo.be/vtmgo/live-kijken/vtm-gold

@@ -3,7 +3,7 @@
 The table has one row per app that can open a channel, in the order the add-on tries them. The
 rows of one channel sit together and agree on its number, name and group. An empty link opens the
 app's start screen (app://<package>). status says how sure a link is: proven (the app's manifest
-accepts it), inferred (not tried on a TV yet) or home (no link).
+accepts it), tested (played on a TV), inferred (not tried on a TV yet) or home (no link).
 
   python3 lineup/make_m3u.py          write lineup/flanders.m3u and the copy bundled in the app
   python3 lineup/make_m3u.py --check  fail when the table has a mistake or a file is out of date
@@ -54,8 +54,8 @@ def mistakes(rows):
         link = r["link"]
         if link and (not LINK.fullmatch(link) or link.startswith(("file:", "content:", "app:"))):
             found.append(f"{at}: {link!r} is not a link an app can be given")
-        if r["status"] not in (("proven", "inferred") if link else ("home",)):
-            found.append(f"{at}: status must be home for an empty link, else proven or inferred")
+        if r["status"] not in (("proven", "tested", "inferred") if link else ("home",)):
+            found.append(f"{at}: status must be home for an empty link, else proven, tested or inferred")
         key = r["tvg_id"]
         if (key, r["app"]) in apps:
             found.append(f"{at}: {key} has {r['app']} twice")

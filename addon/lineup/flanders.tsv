@@ -1,14 +1,14 @@
 tvg_id	number	name	group	app	link	status
-VTM.be	1	VTM	VTM	be.vmma.vtm.zenderapp		home
-VRT1.be	2	VRT 1	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/vrt1/	proven
+VTM.be	1	VTM	VTM	be.vmma.vtm.zenderapp	https://link.vtmgo.be/vtmgo/live-kijken/vtm	tested
+VRT1.be	2	VRT 1	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/vrt1/	tested
 Play.be	3	Play	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play4	inferred
-Play.be	3	Play	Play	be.goplay.app	https://www.play.tv/live-kijken/play	proven
+Play.be	3	Play	Play	be.goplay.app	https://www.play.tv/live-kijken/play	tested
 CANVAS.be	4	VRT Canvas	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/vrt-canvas/	proven
-VTM2.be	5	VTM 2	VTM	be.vmma.vtm.zenderapp		home
+VTM2.be	5	VTM 2	VTM	be.vmma.vtm.zenderapp	https://link.vtmgo.be/vtmgo/live-kijken/vtm2	inferred
 PlayFictie.be	6	Play Fictie	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play5	inferred
 PlayFictie.be	6	Play Fictie	Play	be.goplay.app	https://www.play.tv/live-kijken/play-fictie	proven
-VTM3.be	7	VTM 3	VTM	be.vmma.vtm.zenderapp		home
-VTM4.be	9	VTM 4	VTM	be.vmma.vtm.zenderapp		home
+VTM3.be	7	VTM 3	VTM	be.vmma.vtm.zenderapp	https://link.vtmgo.be/vtmgo/live-kijken/vtm3	inferred
+VTM4.be	9	VTM 4	VTM	be.vmma.vtm.zenderapp	https://link.vtmgo.be/vtmgo/live-kijken/vtm4	inferred
 PlayActie.be	11	Play Actie	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play6	inferred
 PlayActie.be	11	Play Actie	Play	be.goplay.app	https://www.play.tv/live-kijken/play-actie	proven
 Ketnet.be	12	Ketnet	VRT	be.vrt.vrtnu	https://www.vrt.be/vrtmax/livestream/video/ketnet/	proven
@@ -16,4 +16,4 @@ PlayCrime.be	14	Play Crime	Play	be.goplay.app.tv	https://www.goplay.be/live-kijk
 PlayCrime.be	14	Play Crime	Play	be.goplay.app	https://www.play.tv/live-kijken/play-crime	proven
 PlayReality.be	21	Play Reality	Play	be.goplay.app.tv	https://www.goplay.be/live-kijken/play7	inferred
 PlayReality.be	21	Play Reality	Play	be.goplay.app		home
-VTMGold.be	23	VTM Gold	VTM	be.vmma.vtm.zenderapp		home
+VTMGold.be	23	VTM Gold	VTM	be.vmma.vtm.zenderapp	https://link.vtmgo.be/vtmgo/live-kijken/vtm-gold	tested

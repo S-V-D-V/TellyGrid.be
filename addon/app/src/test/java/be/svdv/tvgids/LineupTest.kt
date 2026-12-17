@@ -45,9 +45,12 @@ class LineupTest {
         }
     }
 
-    @Test fun vtmChannelsOpenVtmGo() {
-        listOf("VTM", "VTM 2", "VTM 3", "VTM 4", "VTM Gold").forEach { name ->
-            assertEquals(listOf(Home("be.vmma.vtm.zenderapp")), steps(name))
+    @Test fun vtmChannelsOpenTheirLiveStreamInVtmGo() {
+        listOf("VTM" to "vtm", "VTM 2" to "vtm2", "VTM 3" to "vtm3", "VTM 4" to "vtm4", "VTM Gold" to "vtm-gold").forEach { (name, slug) ->
+            assertEquals(
+                listOf(Link("be.vmma.vtm.zenderapp", "https://link.vtmgo.be/vtmgo/live-kijken/$slug"), Home("be.vmma.vtm.zenderapp")),
+                steps(name),
+            )
         }
     }
 
