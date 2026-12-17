@@ -41,23 +41,17 @@ jobs:
           # Write the cache on this branch too, not only on the default branch.
           cache-read-only: false
 
-      # One debug key for every build of this branch: an APK signed with another key cannot be
+      # One debug key for every build on every branch: an APK signed with another key cannot be
       # installed over the previous one, and CleanYourTV asks again about a card whose key changed.
-      # A cache entry unused for 7 days expires; the next build then makes a new key.
+      # The key lives in the ADDON_DEBUG_KEYSTORE secret (base64), with a local copy at
+      # ~/.local/share/tellygrid/addon-debug.keystore.
       - name: Restore the debug signing key
-        uses: actions/cache@v4
-        with:
-          path: /home/runner/android-user/debug.keystore
-          key: addon-debug-keystore-v1
-
-      - name: Make a debug signing key if the cache had none
+        env:
+          KEYSTORE: ${{ secrets.ADDON_DEBUG_KEYSTORE }}
         run: |
+          [ -n "$KEYSTORE" ] || { echo "Secret ADDON_DEBUG_KEYSTORE is missing"; exit 1; }
           mkdir -p "$ANDROID_USER_HOME"
-          if [ ! -f "$ANDROID_USER_HOME/debug.keystore" ]; then
-            keytool -genkeypair -keystore "$ANDROID_USER_HOME/debug.keystore" \
-              -storepass android -keypass android -alias androiddebugkey \
-              -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          echo "$KEYSTORE" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
 
       - name: Check the channel list matches its table
         run: python3 lineup/make_m3u.py --check
