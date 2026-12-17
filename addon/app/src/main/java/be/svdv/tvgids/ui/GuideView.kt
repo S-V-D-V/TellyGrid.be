@@ -38,7 +38,9 @@ class GuideView(c: Context) : View(c) {
 
     private val headerH = dp(40).toFloat()
     private val rowH = dp(64).toFloat()
-    private val chanW = dp(270).toFloat()
+    private val chanW = dp(250).toFloat()
+    private val logoW = dp(56).toFloat()
+    private val logoH = dp(34).toFloat()
     private val slotW = dp(240).toFloat()
     private val slotMs = 30 * 60_000L
     private val pxPerMs get() = slotW / slotMs
@@ -58,6 +60,7 @@ class GuideView(c: Context) : View(c) {
     private val titleP = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(17f); color = Ui.TEXT; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
     private val smallP = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(13f); color = Ui.DIM }
     private val numP = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(15f); color = Ui.DIM }
+    private val logoP = Paint(Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     private val radius = dp(8).toFloat()
 
@@ -234,14 +237,17 @@ class GuideView(c: Context) : View(c) {
             rect.set(0f, y + gap, chanW - gap * 2, y + rowH - gap)
             fill.color = if (r == focusRow) Ui.SURFACE_2 else Ui.SURFACE
             canvas.drawRoundRect(rect, radius, radius, fill)
-            val logo = (context.applicationContext as TvHubApp).logos.bitmap(ch.logo, dp(36)) { invalidate() }
+            val logo = (context.applicationContext as TvHubApp).logos.bitmap(ch.logo, logoH.toInt()) { invalidate() }
             var tx = dp(12).toFloat()
             if (ch.number != null) { canvas.drawText(ch.number, tx, y + rowH / 2 + dp(5), numP); tx += dp(40) }
             if (logo != null) {
-                val lh = dp(28).toFloat(); val lw = min(dp(44).toFloat(), logo.width * lh / logo.height)
-                rect.set(tx, y + (rowH - lh) / 2, tx + lw, y + (rowH + lh) / 2)
-                canvas.drawBitmap(logo, null, rect, null)
-                tx += lw + dp(10)
+                // Fitted and centred in one box, so the names after it line up.
+                val scale = min(logoW / logo.width, logoH / logo.height)
+                val lw = logo.width * scale; val lh = logo.height * scale
+                val lx = tx + (logoW - lw) / 2; val ly = y + (rowH - lh) / 2
+                rect.set(lx, ly, lx + lw, ly + lh)
+                canvas.drawBitmap(logo, null, rect, logoP)
+                tx += logoW + dp(10)
             }
             val star = if (ch.key in favorites) "★ " else ""
             canvas.drawText(TextUtils.ellipsize(star + ch.name, titleP, chanW - tx - dp(16), TextUtils.TruncateAt.END).toString(), tx, y + rowH / 2 + dp(6), titleP)

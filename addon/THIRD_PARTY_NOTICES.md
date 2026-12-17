@@ -24,7 +24,9 @@ The same notice ships in the app under Settings > About and licences (`app/src/m
   what they publish; TV Hub's player, parsers and guide are written independently on Media3.
   TV Hub talks to Dispatcharr only through its documented `/output/m3u` and `/output/epg`
   addresses, so the AGPL does not reach this app.
-- No streams, logos or credentials. The one channel list, `lineup/flanders.m3u` (bundled as
+- No streams or credentials. Channel logos in `assets/logos/` (one PNG per channel, as published by
+  open-epg.com) are trademarks of their broadcasters; the right to distribute them is not settled.
+  The one channel list, `lineup/flanders.m3u` (bundled as
   `assets/flanders.m3u`), names 13 Flemish channels, their numbers and the official apps that show
   them, with links into those apps. The guide test fixture `flanders-guide.xml` holds the channel
   names and two programme titles and times per channel, cut from open-epg.com by

@@ -17,6 +17,8 @@ object M3uParser {
     private const val MAX_LINE = 16 * 1024
     /** The address of an app entry that has no link: open the app's start screen. */
     const val APP_HOME = "app://"
+    /** Where a bundled logo lives; LogoLoader reads it from the app's assets. */
+    const val ASSET_LOGO = "file:///android_asset/logos/"
     private val SCHEME = Regex("[a-z][a-z0-9+.-]*")
     private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
@@ -76,7 +78,7 @@ object M3uParser {
                             number = (info["tvg-chno"] ?: info["channel-number"] ?: info["tvg-num"])?.trim()?.takeIf { it.isNotEmpty() },
                             tvgId = info["tvg-id"]?.trim()?.takeIf { it.isNotEmpty() },
                             tvgName = info["tvg-name"]?.trim()?.takeIf { it.isNotEmpty() },
-                            logo = info["tvg-logo"]?.trim()?.takeIf { isHttp(it) },
+                            logo = info["tvg-logo"]?.trim()?.takeIf { isLogo(it) },
                             group = (info["group-title"] ?: group)?.trim()?.takeIf { it.isNotEmpty() },
                             url = line,
                             userAgent = ua ?: info["http-user-agent"],
@@ -90,6 +92,9 @@ object M3uParser {
         }
         return Result(out, epg.toList(), skipped, sawHeader || out.isNotEmpty())
     }
+
+    /** A logo on the web, or one bundled in the app (the Flemish list names those, see lineup/make_m3u.py). */
+    fun isLogo(s: String) = isHttp(s) || (s.startsWith(ASSET_LOGO) && s.length > ASSET_LOGO.length && ".." !in s)
 
     fun isHttp(s: String): Boolean {
         val l = s.lowercase()

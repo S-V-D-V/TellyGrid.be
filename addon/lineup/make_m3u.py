@@ -21,6 +21,9 @@ OUTPUTS = [HERE / "flanders.m3u", HERE.parent / "app" / "src" / "main" / "assets
 # The guide's channel list. It lives outside the add-on, so it is only checked when it is there.
 GUIDE_CHANNELS = HERE.parent.parent / "epg" / "flanders.channels.xml"
 GUIDE_URL = "https://s-v-d-v.github.io/TellyGrid.be/guide.xml"
+# One logo per channel, bundled in the app and named after its tvg_id, so a TV never fetches one.
+LOGOS = HERE.parent / "app" / "src" / "main" / "assets" / "logos"
+LOGO_URL = "file:///android_asset/logos/{}.png"
 COLUMNS = ["tvg_id", "number", "name", "group", "app", "link", "status"]
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+")
 LINK = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"]+")
@@ -68,6 +71,8 @@ def mistakes(rows):
                 found.append(f"{at}: number, name and group of {key} differ from its first row")
         else:
             channels[key] = r
+            if not (LOGOS / f"{key}.png").is_file():
+                found.append(f"{at}: no logo {LOGOS.relative_to(HERE.parent)}/{key}.png")
         previous = key
     numbers = [c["number"] for c in channels.values()]
     for n in sorted({n for n in numbers if numbers.count(n) > 1}):
@@ -84,7 +89,7 @@ def m3u(rows):
     lines = [f'#EXTM3U url-tvg="{GUIDE_URL}"']
     for r in rows:
         lines.append(f'#EXTINF:-1 tvg-id="{r["tvg_id"]}" tvg-chno="{r["number"]}" '
-                     f'group-title="{r["group"]}" tvg-app="{r["app"]}",{r["name"]}')
+                     f'tvg-logo="{LOGO_URL.format(r["tvg_id"])}" group-title="{r["group"]}" tvg-app="{r["app"]}",{r["name"]}')
         lines.append(r["link"] or f"app://{r['app']}")
     return "\n".join(lines) + "\n"
 

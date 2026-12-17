@@ -31,6 +31,7 @@ class MainActivity : Activity() {
 
     enum class Page(val label: String) { HOME("Start"), LIVE("Zenders"), GUIDE("Gids"), FAVORITES("Favorieten"), SOURCES("Bronnen"), SETTINGS("Instellingen") }
 
+    private lateinit var rail: LinearLayout
     private lateinit var content: FrameLayout
     private lateinit var status: TextView
     private val navItems = LinkedHashMap<Page, TextView>()
@@ -74,10 +75,16 @@ class MainActivity : Activity() {
         status = Ui.text(this, "", 13f, Ui.DIM, lines = 3).apply { setPadding(dp(12), 0, dp(4), 0) }
         rail.addView(status, Ui.lp(Ui.MATCH, Ui.WRAP))
         root.addView(rail, LinearLayout.LayoutParams(dp(210), Ui.MATCH))
+        this.rail = rail
 
         content = FrameLayout(this).apply { setPadding(dp(24), dp(28), dp(32), dp(20)) }
         root.addView(content, LinearLayout.LayoutParams(0, Ui.MATCH, 1f))
         setContentView(root)
+        // The guide is the point of the app, so it gets the whole width: the rail folds away while
+        // focus is in the guide, and Left from its edge or Back brings it back (onKeyDown).
+        root.viewTreeObserver.addOnGlobalFocusChangeListener { _, now ->
+            rail.visibility = if (current == Page.GUIDE && now != null && isInContent(now)) View.GONE else View.VISIBLE
+        }
 
         scope.launch {
             repo.refresh.collect { st ->
@@ -116,7 +123,7 @@ class MainActivity : Activity() {
             restoring = false
             val f = currentFocus
             val cur = current ?: return@post
-            if (f == null || (navItems.values.any { it === f } && f !== navItems[cur])) navItems.getValue(cur).requestFocus()
+            if (f == null || (navItems.values.any { it === f } && f !== navItems[cur])) focusRail()
         }
     }
 
@@ -190,13 +197,28 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun focusRail() {
+        rail.visibility = View.VISIBLE
+        current?.let { navItems.getValue(it).requestFocus() }
+    }
+
+    private fun isInContent(v: View): Boolean {
+        var p: android.view.ViewParent? = v.parent
+        while (p != null) { if (p === content) return true; p = p.parent }
+        return false
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // Left at the page's edge with the rail folded away: open the rail on the current item.
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && rail.visibility != View.VISIBLE) {
+            val focus = currentFocus
+            if (focus == null || android.view.FocusFinder.getInstance().findNextFocus(content, focus, View.FOCUS_LEFT) == null) {
+                focusRail(); return true
+            }
+        }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             val focus = currentFocus
-            if (focus != null && navItems.values.none { it === focus }) {
-                current?.let { navItems.getValue(it).requestFocus() }
-                return true
-            }
+            if (focus != null && navItems.values.none { it === focus }) { focusRail(); return true }
         }
         return super.onKeyDown(keyCode, event)
     }

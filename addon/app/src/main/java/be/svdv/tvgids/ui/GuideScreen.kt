@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The programme grid with a row of categories above it. */
+/** The programme grid with a row of categories above it. The rail folds away while it has focus (MainActivity). */
 class GuideScreen(host: MainActivity) : Screen(host) {
     private val grid = GuideView(ctx)
     private val chips = Ui.horizontal(ctx, 10)
@@ -26,8 +26,8 @@ class GuideScreen(host: MainActivity) : Screen(host) {
     private var category = "Alles"
     private var shown: List<Channel> = emptyList()
 
-    override val view: View = Ui.vertical(ctx, 14).apply {
-        addView(Ui.text(ctx, "Gids", 30f, bold = true))
+    // No page title: the rail names the page, and the grid gets the room.
+    override val view: View = Ui.vertical(ctx, 10).apply {
         addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(dp(4), dp(4), dp(4), dp(4)); addView(chips) })
         val frame = FrameLayout(ctx)
         frame.addView(grid, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))

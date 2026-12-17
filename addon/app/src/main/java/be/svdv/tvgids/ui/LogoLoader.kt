@@ -14,11 +14,12 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
- * Channel logos named by the playlist, fetched on demand, downscaled, and cached in memory and in
+ * Channel logos named by the playlist, bundled or fetched on demand, downscaled, and cached in memory and in
  * the cache directory (which Android may clear). Three threads, a small memory share: budget TVs
  * have 1 GB of RAM.
  */
 class LogoLoader(context: Context) {
+    private val assets = context.assets
     private val dir = File(context.cacheDir, "logos").apply { mkdirs() }
     private val mem = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 16).toInt()) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
@@ -31,7 +32,7 @@ class LogoLoader(context: Context) {
     fun load(url: String?, view: ImageView, heightPx: Int, shown: (Boolean) -> Unit = {}) {
         view.setImageDrawable(null)
         view.tag = url
-        if (url == null || !M3uParser.isHttp(url) || synchronized(failed) { url in failed }) { shown(false); return }
+        if (url == null || !M3uParser.isLogo(url) || synchronized(failed) { url in failed }) { shown(false); return }
         mem.get(url)?.let { view.setImageBitmap(it); shown(true); return }
         shown(false)
         pool.execute {
@@ -43,7 +44,7 @@ class LogoLoader(context: Context) {
 
     /** For views that draw logos themselves: the bitmap if cached, else null and [ready] once it arrives. */
     fun bitmap(url: String?, heightPx: Int, ready: () -> Unit): Bitmap? {
-        if (url == null || !M3uParser.isHttp(url) || synchronized(failed) { url in failed }) return null
+        if (url == null || !M3uParser.isLogo(url) || synchronized(failed) { url in failed }) return null
         mem.get(url)?.let { return it }
         synchronized(pending) { if (!pending.add(url)) return null }
         pool.execute {
@@ -58,7 +59,8 @@ class LogoLoader(context: Context) {
 
     private fun fetch(url: String, heightPx: Int): Bitmap? {
         val f = File(dir, sha(url))
-        val bytes = if (f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86_400_000L) f.readBytes()
+        val bytes = if (url.startsWith(M3uParser.ASSET_LOGO)) assets.open(url.removePrefix("file:///android_asset/")).use { it.readBytes() }
+        else if (f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86_400_000L) f.readBytes()
         else Http.open(url, 1024 * 1024).use { it.readBytes() }.also { runCatching { f.writeBytes(it) } }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)

@@ -55,7 +55,7 @@ adb logcat -d -s TvHomeCards    # geen regel over be.svdv.tvgids = de kaart is a
 
 - De zenderlijst staat er meteen als bron "Vlaamse zenders". Er is niets in te stellen.
 - Het welkomstscherm zegt dat de zenders klaarstaan. "Naar de gids" opent de gids. Andere bronnen toevoegen kan daar, of later onder Bronnen.
-- De app opent op de gids. De rail links heeft Start, Zenders, Gids, Favorieten, Bronnen en Instellingen.
+- De app opent op de gids. De rail links heeft Start, Zenders, Gids, Favorieten, Bronnen en Instellingen. Zolang de focus in de gids staat, klapt de rail weg en krijgt de gids de volle breedte. Links aan de rand van de gids of Terug haalt de rail terug.
 - De app leest de bron opnieuw als de laatste keer meer dan 12 uur geleden is (Instellingen, "Vernieuwen bij het openen"), of met Bronnen, "Alles vernieuwen". Er draait niets op de achtergrond.
 
 ## Hoe app-zenders werken
@@ -76,7 +76,7 @@ app://be.vmma.vtm.zenderapp
 - Een link mag ook het eigen schema van de app gebruiken, zoals `vtmgo://…`. Adressen met `file:` of `content:` worden geweigerd.
 - Elke gekozen zender komt in Laatst bekeken op Start.
 
-De gids komt van open-epg.com, één keer per dag gefilterd en op GitHub Pages gezet (`guide.xml`). De add-on leest geen zenderlogo's uit de gids, dus een tv spreekt open-epg nooit rechtstreeks aan.
+De gids komt van open-epg.com, één keer per dag gefilterd en op GitHub Pages gezet (`guide.xml`). De add-on leest geen zenderlogo's uit de gids, dus een tv spreekt open-epg nooit rechtstreeks aan. De logo's zitten in de app (`app/src/main/assets/logos/<tvg_id>.png`) en `flanders.m3u` verwijst ernaar met `file:///android_asset/logos/...`.
 
 ## De zenderlijst aanpassen
 
@@ -188,7 +188,8 @@ adb shell pm enable be.goplay.app.tv
 
 ## Grenzen
 
-- Geen zenderlogo's: de rechten zijn niet geregeld, en tv's mogen open-epg niet aanspreken.
+- De zenderlogo's zitten in de app, maar het recht om ze te verspreiden is niet geregeld. Ze komen uit spoor A (`app/src/main/assets/channel-logos/`, oorspronkelijk van open-epg.com). Deel de APK daarom niet publiek.
+- De Play-logo's zijn nog de oude (PLAY4 tot PLAY7). Daarom staat de zendernaam naast elk logo.
 - Zappen naar een andere zender gebeurt in de app van de omroep, niet in de add-on.
 - Play Kerst (december) ontbreekt: het zendt hetzelfde uit als Play Reality.
 - De rechten op de gidsgegevens zijn niet geregeld. De testgids `app/src/test/resources/flanders-guide.xml` houdt daarom alleen de zendernamen en per zender twee titels met uren (gemaakt met `tools/make_guide_fixture.py`).
