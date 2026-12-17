@@ -20,6 +20,7 @@ object AppLauncher {
         for (step in steps) {
             val intent = when (step) {
                 is AppStep.Link -> Intent(Intent.ACTION_VIEW, Uri.parse(step.uri)).setPackage(step.pkg)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).takeIf { it.resolveActivity(pm) != null }
                 is AppStep.Home -> Apps.launchIntent(activity, step.pkg)
             } ?: continue

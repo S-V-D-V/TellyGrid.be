@@ -124,7 +124,9 @@ class Repository(private val context: Context) {
         } else {
             db.replaceGuide { emptyMap() }
         }
-        prefs.lastRefresh = System.currentTimeMillis()
+        // A refresh where nothing could be read (offline, or the lineup not published yet) must not
+        // count as done, or the next attempt would wait the full refresh interval.
+        if (errors < sources.count { it.type != SourceType.APPS } + epgUrls.size) prefs.lastRefresh = System.currentTimeMillis()
         reload()
         _guideVersion.value++
         _refresh.value = RefreshState(false, if (errors == 0) "Bijgewerkt" else "$errors bron${if (errors == 1) "" else "nen"} kon${if (errors == 1) "" else "den"} niet gelezen worden", errors)
